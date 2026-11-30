@@ -190,7 +190,7 @@ export function Topbar() {
       <div className="flex h-14 min-w-0 items-center gap-2 px-4 lg:px-6">
         <button
           onClick={() => setPaletteOpen(true)}
-          className="glass group flex h-9 min-w-[200px] flex-1 items-center gap-2.5 rounded-lg px-3 text-left text-sm transition hover:bg-[var(--surface-strong)] md:max-w-md"
+          className="glass group flex h-9 min-w-0 flex-1 items-center sm:min-w-[200px] gap-2.5 rounded-lg px-3 text-left text-sm transition hover:bg-[var(--surface-strong)] md:max-w-md"
         >
           <Building2 className="size-4 shrink-0 text-[var(--accent)]" />
           <span className="min-w-0 truncate font-medium">{profile.data ? titleCase(profile.data.name) : "Loading..."}</span>

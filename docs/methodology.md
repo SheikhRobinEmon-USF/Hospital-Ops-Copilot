@@ -68,6 +68,36 @@ hospital's percentile rank (the share of peers with a lower value). Status label
 Percentiles are descriptive. A 75th percentile cost does not prove inefficiency; it tells you where
 to look.
 
+## Peer sensitivity check
+
+A status can depend on the peer definition. On the Benchmark view, the compare control on each KPI
+row opens a panel that keeps the hospital, report year and KPI fixed and benchmarks three preset
+peer groups with the same engine and status rules:
+
+1. National: facility type + bed size (the default peer group).
+2. Facility type + bed size + ownership.
+3. Facility type + bed size + state.
+
+For each preset the panel shows the requested filters, the effective cohort the engine used, any
+relaxed filters, the total peers, and the peers with a usable value for the KPI. The hospital value,
+median, middle 50% range, percentile and status are shown only when at least 10 peers have a usable
+value. Below that, figures are withheld. A missing value in the hospital's own report, and a request
+that failed to load, are each shown with their own message.
+
+Presets that end up with the same effective cohort after relaxation are folded into one result that
+lists each preset and its relaxed filters. "Status changes across peer groups" appears only when two
+distinct eligible cohorts return different statuses. The panel links the CMS source with the cost
+report year and report ID.
+
+Worked example (public data): Albany Medical Center Hospital, New York (CCN 330013), 2024 cost
+report (report ID 811021), operating expense per adjusted discharge of $25,654. Against 257
+short-term hospitals with 500+ beds nationally, the value is inside the middle 50% ($17,320 to
+$35,096) and in line with peers. Against the 18 such hospitals in New York it is below the middle
+50% ($37,428 to $47,452), which reads as better than peers. The difference reflects the cohort, not
+a new finding: the New York median for these hospitals ($39,406) is well above the national median
+($24,656), and none of these figures are adjusted for case mix, wages, fiscal period or cost
+allocation.
+
 ## Opportunity sizing
 
 Opportunity sizing converts a gap to the peer median (or to the top quartile) into dollars:
