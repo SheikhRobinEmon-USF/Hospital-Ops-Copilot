@@ -20,6 +20,9 @@ Pick any of the 6,264 Medicare-certified US hospitals in the CMS Hospital Provid
   contract labor, occupancy, length of stay, payer mix, liquidity, revenue cycle) compared with a
   peer group you define. Each KPI shows percentile rank, peer median, and the 25th to 75th
   percentile range.
+- **Peer sensitivity check.** For any KPI, compare three peer definitions side by side (national,
+  plus ownership, plus state) and see whether the status changes with the cohort. See
+  [methodology](docs/methodology.md#peer-sensitivity-check).
 - **Opportunity sizing.** Dollar estimates for closing the gap to the peer median or top quartile:
   unit cost, staffing productivity, contract labor, revenue cycle cash, length-of-stay capacity, and
   revenue yield. Every formula and assumption is shown, and overlapping gaps are not double-counted.

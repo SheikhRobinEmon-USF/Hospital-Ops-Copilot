@@ -40,6 +40,8 @@ NUMERIC: dict[str, int] = {
 TEXT = ["ccn", "name", "city", "state", "facility_type", "facility_type_desc", "provider_type_desc", "control_desc",
         "ownership", "urban_rural", "bed_band", "report_id", "dq_flags", "fy_begin", "fy_end"]
 DEFAULT_CCN = "100128"
+# Mirrors PRESETS in web/src/lib/peer-compare.ts.
+PEER_PRESETS = (["facility_type", "bed_band"], ["facility_type", "bed_band", "ownership"], ["facility_type", "bed_band", "state"])
 DEFAULT_DIMS = list(bm.DEFAULT_PEER_DIMS)
 HEADLINE = ["operating_margin", "total_margin", "opex_per_adj_discharge", "npr_per_adj_discharge",
             "fte_per_adj_occupied_bed", "occupancy_rate", "alos", "days_in_ar"]
@@ -187,6 +189,10 @@ def build_fixtures(store: DataStore, seed: int = 7, n_random: int = 30) -> dict:
                  "opex_change_pct": rng.choice([0, -2]), "labor_cost_change_pct": rng.choice([0, 4]),
                  "variable_cost_share": rng.choice([0.35, 0.5])}
         add("scenario", {"ccn": ccn, "year": None, **lever}, lambda c=ccn, lv=lever: bm.scenario(store, c, None, **lv))
+    # Peer sensitivity presets (web Benchmark panel): both engines must agree on relaxation and statuses.
+    for ccn in [*picks[:6], "330013"]:
+        for dims in PEER_PRESETS:
+            add("benchmark", {"ccn": ccn, "year": None, "peerDims": dims}, lambda c=ccn, d=dims: bm.benchmark(store, c, None, d))
     add("profile", {"ccn": "999999", "year": None}, lambda: _profile(store, "999999", None))
     for lv in ({"volume_change_pct": -100.0}, {"rate_change_pct": -150.0}, {"volume_change_pct": -99.5}):
         args = {"ccn": DEFAULT_CCN, "year": None, "volume_change_pct": 0, "rate_change_pct": 0, "opex_change_pct": 0,

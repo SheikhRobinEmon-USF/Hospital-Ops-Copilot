@@ -232,3 +232,20 @@ def test_api_validates_inputs(monkeypatch, store, retriever, sample_ccn):
     r = client.post(f"/hospitals/{sample_ccn}/scenario", json={"volume_change_pct": -100})
     assert r.status_code == 400 and "-100%" in r.json()["detail"]
     assert client.post("/ask/stream", json={"question": "How do we compare?", "history": [{"role": "user"}]}).status_code == 422
+
+
+def test_api_serves_peer_sensitivity_presets(monkeypatch, store, retriever, sample_ccn):
+    """The web panel's three presets go through the existing benchmark endpoint (local FastAPI mode)."""
+    from hospital_ops_copilot.api import main
+    from hospital_ops_copilot.web_export import PEER_PRESETS
+
+    monkeypatch.setattr(main, "get_store", lambda: store)
+    monkeypatch.setattr(main, "_copilot", Copilot(store=store, retriever=retriever, model="none"))
+    client = TestClient(main.app)
+    for dims in PEER_PRESETS:
+        r = client.get(f"/hospitals/{sample_ccn}/benchmark", params={"year": 2023, "peer_dims": dims})
+        assert r.status_code == 200
+        pg = r.json()["peer_group"]
+        assert pg["requested"] == dims
+        assert set(pg["relaxed_dimensions"]) <= set(dims)
+        assert all(k["peers_with_data"] <= pg["n_hospitals"] for k in r.json()["kpis"])

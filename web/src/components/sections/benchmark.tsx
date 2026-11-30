@@ -1,10 +1,11 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { GitCompareArrows, Sparkles } from "lucide-react";
 import { m } from "motion/react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 import { PercentileStrip } from "@/components/charts/percentile-strip";
+import { PeerComparePanel } from "@/components/sections/peer-compare-panel";
 import { Button, Card, ErrorState, Segmented, Skeleton, StatusBadge } from "@/components/ui/primitives";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { KpiRow, Status } from "@/lib/api";
@@ -17,8 +18,17 @@ type Filter = "all" | "flagged" | "better";
 export function Benchmark() {
   const bm = useBenchmark();
   const defs = useKpiDefs();
-  const { askCopilot } = useWorkspace();
+  const { askCopilot, ccn, year } = useWorkspace();
   const [filter, setFilter] = useState<Filter>("all");
+  // Peer sensitivity panel: closed whenever the hospital or report year changes, so it never shows a stale comparison.
+  const scope = `${ccn}|${year ?? "latest"}`;
+  const [compare, setCompare] = useState<{ kpi: string; label: string } | null>(null);
+  const compareTrigger = useRef<HTMLElement | null>(null);
+  const [compareScope, setCompareScope] = useState(scope);
+  if (compareScope !== scope) {
+    setCompareScope(scope);
+    setCompare(null);
+  }
   const defByKey = Object.fromEntries((defs.data ?? []).map((d) => [d.key, d]));
 
   const groups = useMemo(() => {
@@ -99,6 +109,22 @@ export function Benchmark() {
                   <div className="flex items-center gap-2 md:justify-end">
                     <span className="tabular w-12 text-right text-xs text-muted">{r.percentile === null ? "n/a" : `P${Math.round(r.percentile)}`}</span>
                     <StatusBadge status={r.status} className="w-32 justify-center" />
+                    <Tooltip content="Compare peer groups">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Compare peer groups for ${r.label}`}
+                        aria-haspopup="dialog"
+                        data-compare-kpi={r.kpi}
+                        className="size-7 opacity-60 transition hover:opacity-100 focus-visible:opacity-100 group-hover:opacity-100"
+                        onClick={(e) => {
+                          compareTrigger.current = e.currentTarget;
+                          setCompare({ kpi: r.kpi, label: r.label });
+                        }}
+                      >
+                        <GitCompareArrows />
+                      </Button>
+                    </Tooltip>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -115,7 +141,11 @@ export function Benchmark() {
           </Card>
         ))
       )}
-      <p className="text-xs text-muted">Benchmarks are not adjusted for case mix. Percentile = share of peers with a lower value.</p>
+      <p className="text-xs text-muted">
+        Benchmarks are not adjusted for case mix. Percentile = share of peers with a lower value. Use{" "}
+        <GitCompareArrows className="inline size-3.5 align-[-2px]" /> on a row to see whether its status changes with the peer definition.
+      </p>
+      <PeerComparePanel ccn={ccn} year={year} kpi={compare?.kpi ?? null} kpiLabel={compare?.label ?? ""} onClose={() => setCompare(null)} returnFocus={compareTrigger} />
     </div>
   );
 }
