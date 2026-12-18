@@ -76,7 +76,7 @@ CMS source fields: FTE - Employees on Payroll; Total Days (V + XVIII + XIX + Unk
 
 Category: Capacity. Unit: pct. Higher is better.
 
-Share of staffed adult and pediatric bed capacity in use. Low occupancy spreads fixed costs over fewer patients; above about 85% signals capacity strain.
+Share of reported adult and pediatric bed days available that were used. Low occupancy spreads fixed costs over fewer patients; above about 85% signals capacity strain.
 
 Formula: Hospital Total Days For Adults & Peds / Hospital Total Bed Days Available For Adults & Peds.
 

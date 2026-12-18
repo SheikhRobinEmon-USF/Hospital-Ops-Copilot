@@ -1,0 +1,509 @@
+{
+ "description": "Hand-checked boundary fixtures for capacity-constrained volume planning. Baseline: 10,000 adult and pediatric patient-days, 2,000 discharges (5.0-day stay). Both the Python analytics (tests/test_capacity.py) and the browser engine (web/src/engine/capacity.test.ts) must reproduce every case.",
+ "cases": [
+  {
+   "id": "C01",
+   "why": "Zero growth, ample capacity: reproduces the baseline",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": null,
+    "available_bed_days": 12000
+   },
+   "expect": {
+    "requested_days": 10000,
+    "served_days": 10000,
+    "unserved_days": 0,
+    "feasible_discharges": 2000,
+    "unserved_discharges": 0,
+    "utilization": 0.8333333333333334,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": 0
+   }
+  },
+  {
+   "id": "C02",
+   "why": "Zero growth, capacity exactly equal to baseline days: fits, nothing unserved",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": null,
+    "available_bed_days": 10000
+   },
+   "expect": {
+    "requested_days": 10000,
+    "served_days": 10000,
+    "unserved_days": 0,
+    "feasible_discharges": 2000,
+    "unserved_discharges": 0,
+    "utilization": 1,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": 0
+   }
+  },
+  {
+   "id": "C03",
+   "why": "Zero growth, capacity below baseline: 1,000 days (200 stays) cannot be served",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": null,
+    "available_bed_days": 9000
+   },
+   "expect": {
+    "requested_days": 10000,
+    "served_days": 9000,
+    "unserved_days": 1000,
+    "feasible_discharges": 1800,
+    "unserved_discharges": 200,
+    "utilization": 1,
+    "capacity_binding": true,
+    "feasible_volume_change_pct": -10
+   }
+  },
+  {
+   "id": "C04",
+   "why": "+10% demand, ample capacity: all 11,000 days served",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": 12000
+   },
+   "expect": {
+    "requested_days": 11000,
+    "served_days": 11000,
+    "unserved_days": 0,
+    "feasible_discharges": 2200,
+    "unserved_discharges": 0,
+    "utilization": 0.9166666666666666,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": 10
+   }
+  },
+  {
+   "id": "C05",
+   "why": "+10% demand, capacity 10,500: half the growth fits",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": 10500
+   },
+   "expect": {
+    "requested_days": 11000,
+    "served_days": 10500,
+    "unserved_days": 500,
+    "feasible_discharges": 2100,
+    "unserved_discharges": 100,
+    "utilization": 1,
+    "capacity_binding": true,
+    "feasible_volume_change_pct": 5
+   }
+  },
+  {
+   "id": "C06",
+   "why": "+10% demand, capacity at baseline days: growth fully unserved",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": 10000
+   },
+   "expect": {
+    "requested_days": 11000,
+    "served_days": 10000,
+    "unserved_days": 1000,
+    "feasible_discharges": 2000,
+    "unserved_discharges": 200,
+    "utilization": 1,
+    "capacity_binding": true,
+    "feasible_volume_change_pct": 0
+   }
+  },
+  {
+   "id": "C07",
+   "why": "+10% demand, tighter cap 8,000: unserved rises to 3,000",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": 8000
+   },
+   "expect": {
+    "requested_days": 11000,
+    "served_days": 8000,
+    "unserved_days": 3000,
+    "feasible_discharges": 1600,
+    "unserved_discharges": 600,
+    "utilization": 1,
+    "capacity_binding": true,
+    "feasible_volume_change_pct": -20
+   }
+  },
+  {
+   "id": "C08",
+   "why": "-20% demand: fewer days requested, all served",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": -20,
+    "alos_days": null,
+    "available_bed_days": 9000
+   },
+   "expect": {
+    "requested_days": 8000,
+    "served_days": 8000,
+    "unserved_days": 0,
+    "feasible_discharges": 1600,
+    "unserved_discharges": 0,
+    "utilization": 0.8888888888888888,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": -20
+   }
+  },
+  {
+   "id": "C09",
+   "why": "Shorter stay assumption (4 days), zero growth: 8,000 days requested",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": 4,
+    "available_bed_days": 9000
+   },
+   "expect": {
+    "requested_days": 8000,
+    "served_days": 8000,
+    "unserved_days": 0,
+    "feasible_discharges": 2000,
+    "unserved_discharges": 0,
+    "utilization": 0.8888888888888888,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": 0
+   }
+  },
+  {
+   "id": "C10",
+   "why": "Longer stay assumption (6 days), zero growth: 12,000 days exceed 11,000",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": 6,
+    "available_bed_days": 11000
+   },
+   "expect": {
+    "requested_days": 12000,
+    "served_days": 11000,
+    "unserved_days": 1000,
+    "feasible_discharges": 1833.3333333333333,
+    "unserved_discharges": 166.66666666666674,
+    "utilization": 1,
+    "capacity_binding": true,
+    "feasible_volume_change_pct": -8.333333333333337
+   }
+  },
+  {
+   "id": "C11",
+   "why": "6-day stay and +10% demand exactly fill 13,200 bed-days",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": 6,
+    "available_bed_days": 13200
+   },
+   "expect": {
+    "requested_days": 13200,
+    "served_days": 13200,
+    "unserved_days": 0,
+    "feasible_discharges": 2200,
+    "unserved_discharges": 0,
+    "utilization": 1,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": 10
+   }
+  },
+  {
+   "id": "C12",
+   "why": "+50% demand into baseline capacity: one third of requested days unserved",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 50,
+    "alos_days": null,
+    "available_bed_days": 10000
+   },
+   "expect": {
+    "requested_days": 15000,
+    "served_days": 10000,
+    "unserved_days": 5000,
+    "feasible_discharges": 2000,
+    "unserved_discharges": 1000,
+    "utilization": 1,
+    "capacity_binding": true,
+    "feasible_volume_change_pct": 0
+   }
+  },
+  {
+   "id": "C13",
+   "why": "Demand change of -100% is rejected",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": -100,
+    "alos_days": null,
+    "available_bed_days": 12000
+   },
+   "error": "invalid"
+  },
+  {
+   "id": "C14",
+   "why": "Demand change below -100% is rejected",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": -150,
+    "alos_days": null,
+    "available_bed_days": 12000
+   },
+   "error": "invalid"
+  },
+  {
+   "id": "C15",
+   "why": "Demand change above 1000% is rejected",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 1001,
+    "alos_days": null,
+    "available_bed_days": 12000
+   },
+   "error": "invalid"
+  },
+  {
+   "id": "C16",
+   "why": "Zero capacity is rejected",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": 0
+   },
+   "error": "invalid"
+  },
+  {
+   "id": "C17",
+   "why": "Missing capacity input is rejected (no silent default to reported beds)",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": null
+   },
+   "error": "invalid"
+  },
+  {
+   "id": "C18",
+   "why": "Zero average stay is rejected",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": 0,
+    "available_bed_days": 12000
+   },
+   "error": "invalid"
+  },
+  {
+   "id": "C19",
+   "why": "Average stay above 365 days is rejected",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": 400,
+    "available_bed_days": 12000
+   },
+   "error": "invalid"
+  },
+  {
+   "id": "C20",
+   "why": "Missing inpatient days in the report suppresses results",
+   "inputs": {
+    "baseline_days": null,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": null,
+    "available_bed_days": 12000
+   },
+   "error": "missing-data"
+  },
+  {
+   "id": "C21",
+   "why": "Priced: +5% feasible stays x 60% inpatient share = +3% revenue",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": 10500,
+    "npr": 100000000,
+    "opex": 95000000,
+    "inpatient_charges": 60000000,
+    "total_charges": 100000000
+   },
+   "expect": {
+    "requested_days": 11000,
+    "served_days": 10500,
+    "unserved_days": 500,
+    "feasible_discharges": 2100,
+    "unserved_discharges": 100,
+    "utilization": 1,
+    "capacity_binding": true,
+    "feasible_volume_change_pct": 5,
+    "financial": {
+     "net_patient_revenue": 103000000,
+     "operating_expense": 95997500,
+     "operating_income": 7002500,
+     "operating_income_delta": 2002500
+    },
+    "financial_note_contains": null
+   }
+  },
+  {
+   "id": "C22",
+   "why": "Priced: zero growth reproduces baseline financials",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 0,
+    "alos_days": null,
+    "available_bed_days": 12000,
+    "npr": 100000000,
+    "opex": 95000000,
+    "inpatient_charges": 60000000,
+    "total_charges": 100000000
+   },
+   "expect": {
+    "requested_days": 10000,
+    "served_days": 10000,
+    "unserved_days": 0,
+    "feasible_discharges": 2000,
+    "unserved_discharges": 0,
+    "utilization": 0.8333333333333334,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": 0,
+    "financial": {
+     "net_patient_revenue": 100000000,
+     "operating_expense": 95000000,
+     "operating_income": 5000000,
+     "operating_income_delta": 0
+    },
+    "financial_note_contains": null
+   }
+  },
+  {
+   "id": "C23",
+   "why": "Priced: growth that does not fit adds no revenue",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": 10000,
+    "npr": 100000000,
+    "opex": 95000000,
+    "inpatient_charges": 60000000,
+    "total_charges": 100000000
+   },
+   "expect": {
+    "requested_days": 11000,
+    "served_days": 10000,
+    "unserved_days": 1000,
+    "feasible_discharges": 2000,
+    "unserved_discharges": 200,
+    "utilization": 1,
+    "capacity_binding": true,
+    "feasible_volume_change_pct": 0,
+    "financial": {
+     "net_patient_revenue": 100000000,
+     "operating_expense": 95000000,
+     "operating_income": 5000000,
+     "operating_income_delta": 0
+    },
+    "financial_note_contains": null
+   }
+  },
+  {
+   "id": "C24",
+   "why": "Priced: -20% stays x 60% = -12% revenue, 50% variable cost",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": -20,
+    "alos_days": null,
+    "available_bed_days": 9000,
+    "npr": 100000000,
+    "opex": 95000000,
+    "inpatient_charges": 60000000,
+    "total_charges": 100000000,
+    "variable_cost_share": 0.5
+   },
+   "expect": {
+    "requested_days": 8000,
+    "served_days": 8000,
+    "unserved_days": 0,
+    "feasible_discharges": 1600,
+    "unserved_discharges": 0,
+    "utilization": 0.8888888888888888,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": -20,
+    "financial": {
+     "net_patient_revenue": 88000000,
+     "operating_expense": 89300000,
+     "operating_income": -1300000,
+     "operating_income_delta": -6300000
+    },
+    "financial_note_contains": null
+   }
+  },
+  {
+   "id": "C25",
+   "why": "Missing charges: capacity results shown, financials suppressed",
+   "inputs": {
+    "baseline_days": 10000,
+    "baseline_discharges": 2000,
+    "demand_growth_pct": 10,
+    "alos_days": null,
+    "available_bed_days": 12000,
+    "npr": 100000000,
+    "opex": 95000000,
+    "inpatient_charges": null,
+    "total_charges": 100000000
+   },
+   "expect": {
+    "requested_days": 11000,
+    "served_days": 11000,
+    "unserved_days": 0,
+    "feasible_discharges": 2200,
+    "unserved_discharges": 0,
+    "utilization": 0.9166666666666666,
+    "capacity_binding": false,
+    "feasible_volume_change_pct": 10,
+    "financial": null,
+    "financial_note_contains": "charges"
+   }
+  }
+ ]
+}

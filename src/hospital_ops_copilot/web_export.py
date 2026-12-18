@@ -35,6 +35,7 @@ NUMERIC: dict[str, int] = {
     "year": 1, "beds": 1, "period_days": 1, "full_year": 1,
     "net_patient_revenue": 1, "operating_expense": 1, "net_income": 1, "total_assets": 1, "salaries": 1,
     "fte": 100, "discharges": 1, "adj_discharges": 100, "total_days": 1, "ap_discharges": 1,
+    "ap_days": 1, "ap_bed_days_available": 1, "inpatient_charges": 1, "total_charges": 1,
     **{k.key: UNIT_SCALE[k.unit] for k in KPIS},
 }
 TEXT = ["ccn", "name", "city", "state", "facility_type", "facility_type_desc", "provider_type_desc", "control_desc",
@@ -193,6 +194,22 @@ def build_fixtures(store: DataStore, seed: int = 7, n_random: int = 30) -> dict:
     for ccn in [*picks[:6], "330013"]:
         for dims in PEER_PRESETS:
             add("benchmark", {"ccn": ccn, "year": None, "peerDims": dims}, lambda c=ccn, d=dims: bm.benchmark(store, c, None, d))
+    # Capacity-constrained volume planning: reported capacity, planning inputs, stay assumptions and errors.
+    for i, ccn in enumerate([*picks[:12], "330013"]):
+        for args in ({"demand_growth_pct": [0, 15, -10, 7.5][i % 4], "alos_days": None, "available_bed_days": None,
+                      "use_reported_capacity": True},
+                     {"demand_growth_pct": 12.5, "alos_days": [None, 4.2, 6.75][i % 3], "available_bed_days": 25_000 + 1_000 * i,
+                      "use_reported_capacity": False, "variable_cost_share": 0.5}):
+            a = {"ccn": ccn, "year": None, "variable_cost_share": 0.35, **args}
+            add("capacity", a, lambda a=a: bm.capacity_plan(store, a["ccn"], None, a["demand_growth_pct"], a["alos_days"],
+                                                           a["available_bed_days"], a["use_reported_capacity"],
+                                                           a["variable_cost_share"]))
+    for bad in ({"demand_growth_pct": -100, "available_bed_days": 1000}, {"demand_growth_pct": 5}):
+        a = {"ccn": DEFAULT_CCN, "year": None, "alos_days": None, "available_bed_days": None, "use_reported_capacity": False,
+             "variable_cost_share": 0.35, **bad}
+        add("capacity", a, lambda a=a: bm.capacity_plan(store, a["ccn"], None, a["demand_growth_pct"], a["alos_days"],
+                                                       a["available_bed_days"], a["use_reported_capacity"],
+                                                       a["variable_cost_share"]))
     add("profile", {"ccn": "999999", "year": None}, lambda: _profile(store, "999999", None))
     for lv in ({"volume_change_pct": -100.0}, {"rate_change_pct": -150.0}, {"volume_change_pct": -99.5}):
         args = {"ccn": DEFAULT_CCN, "year": None, "volume_change_pct": 0, "rate_change_pct": 0, "opex_change_pct": 0,

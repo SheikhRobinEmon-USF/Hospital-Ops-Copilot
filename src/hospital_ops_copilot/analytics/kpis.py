@@ -96,7 +96,7 @@ KPIS: list[KPI] = [
         "Hospital Total Days For Adults & Peds / Hospital Total Bed Days Available For Adults & Peds",
         ("Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
          "Hospital Total Bed Days Available For Adults & Peds"),
-        "Share of staffed adult and pediatric bed capacity in use. Low occupancy spreads fixed costs "
+        "Share of reported adult and pediatric bed days available that were used. Low occupancy spreads fixed costs "
         "over fewer patients; above about 85% signals capacity strain.",
         (0.0, 1.5),
     ),

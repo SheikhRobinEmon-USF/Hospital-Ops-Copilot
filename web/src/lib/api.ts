@@ -146,6 +146,60 @@ export interface Scenario {
   formula: string;
 }
 
+export interface CapacityBlock {
+  discharges: number;
+  patient_days: number;
+  utilization: number;
+}
+
+export interface CapacityMoney {
+  net_patient_revenue: number;
+  operating_expense: number;
+  operating_income: number;
+  operating_margin: number;
+  operating_margin_fmt: string;
+}
+
+export interface CapacityPlan {
+  hospital: { ccn: string; name: string; year: number };
+  period: { fiscal_period: string; period_days: number; full_year: boolean };
+  inputs: {
+    demand_growth_pct: number;
+    alos_days: number;
+    alos_basis: "report" | "assumption";
+    available_bed_days: number;
+    capacity_basis: "reported" | "planning_input";
+    variable_cost_share: number;
+  };
+  reference: { reported_bed_days_available: number | null; reported_beds: number | null };
+  baseline: CapacityBlock & { alos: number };
+  requested: CapacityBlock;
+  feasible: CapacityBlock & { volume_change_pct: number };
+  unserved: { patient_days: number; discharges_equivalent: number; share_of_requested: number };
+  capacity_binding: boolean;
+  financial: {
+    inpatient_revenue_share: number;
+    npr_volume_change_pct: number;
+    variable_cost_share: number;
+    baseline: CapacityMoney;
+    feasible: CapacityMoney;
+    delta: { operating_income: number; operating_income_fmt: string; operating_margin_pp: number };
+  } | null;
+  financial_note: string | null;
+  formula: string;
+  notes: string[];
+  source: Citation;
+}
+
+export interface CapacityInput {
+  year?: number;
+  demand_growth_pct: number;
+  alos_days: number | null;
+  available_bed_days: number | null;
+  use_reported_capacity: boolean;
+  variable_cost_share?: number;
+}
+
 export interface Ranking {
   kpi: string;
   label: string;
@@ -257,6 +311,22 @@ async function get<T>(path: string, params: Parameters<typeof qs>[0] = {}, signa
   return res.json() as Promise<T>;
 }
 
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail: unknown = res.statusText;
+    try {
+      detail = (await res.json()).detail ?? detail;
+    } catch {}
+    throw new ApiError(res.status, typeof detail === "string" ? detail : res.statusText);
+  }
+  return res.json() as Promise<T>;
+}
+
 const serverApi = {
   health: () => get<Health>("/health"),
   models: () => get<{ ollama_available: boolean; default: string; models: string[] }>("/models"),
@@ -273,6 +343,7 @@ const serverApi = {
     get<Trend>(`/hospitals/${ccn}/trend`, { kpis, peer_dims: peerDims }),
   rankings: (kpi: string, p: { year?: number; state?: string; facility_type?: string; min_beds?: number; best_first?: boolean; top_n?: number }) =>
     get<Ranking>(`/rankings/${kpi}`, p),
+  capacity: (ccn: string, body: CapacityInput): Promise<CapacityPlan> => post<CapacityPlan>(`/hospitals/${ccn}/capacity`, body),
   scenario: async (ccn: string, body: Record<string, number | undefined>): Promise<Scenario> => {
     const res = await fetch(`${API_URL}/hospitals/${ccn}/scenario`, {
       method: "POST",

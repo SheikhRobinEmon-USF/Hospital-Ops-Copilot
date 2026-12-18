@@ -114,6 +114,8 @@ export const browserApi = {
     cached(snapshotKey("trend", ccn, kpis, peerDims), ({ ds }) => A.trend(ds, ccn, kpis, peerDims)),
   rankings: async (kpi: string, p: { year?: number; state?: string; facility_type?: string; min_beds?: number; best_first?: boolean; top_n?: number }) =>
     A.rank((await getEngine()).ds, kpi, p.year, p.state, p.facility_type, p.min_beds ?? 0, Math.min(p.top_n ?? 10, 100), p.best_first ?? true),
+  capacity: async (ccn: string, b: { year?: number; demand_growth_pct: number; alos_days: number | null; available_bed_days: number | null; use_reported_capacity: boolean; variable_cost_share?: number }) =>
+    A.capacityPlan((await getEngine()).ds, ccn, b.year, b.demand_growth_pct, b.alos_days, b.available_bed_days, b.use_reported_capacity, b.variable_cost_share ?? 0.35),
   scenario: async (ccn: string, b: Record<string, number | undefined>) =>
     A.scenario((await getEngine()).ds, ccn, b.year, b.volume_change_pct ?? 0, b.rate_change_pct ?? 0, b.opex_change_pct ?? 0, b.labor_cost_change_pct ?? 0, b.variable_cost_share ?? 0.35),
 };
