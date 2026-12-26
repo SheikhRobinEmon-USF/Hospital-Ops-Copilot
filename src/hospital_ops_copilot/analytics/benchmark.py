@@ -6,6 +6,7 @@ calls these functions through tools and explains their output.
 
 from __future__ import annotations
 
+import math
 from dataclasses import asdict, dataclass, field
 
 import numpy as np
@@ -273,7 +274,7 @@ def opportunities(store: DataStore, ccn: str, year: int | None = None, peer_dims
         out.append(Opportunity(
             "Length of stay", "alos", format_value("alos", v), format_value("alos", t), None, "capacity",
             "(current - target ALOS) x discharges = bed days freed",
-            f"Frees about {freed_days * annualize:,.0f} bed days a year (about {freed_days / period:,.1f} staffed beds). "
+            f"Frees about {freed_days * annualize:,.0f} bed days a year (about {freed_days / period:,.1f} beds of daily capacity). "
             "Not case-mix adjusted; value depends on whether freed beds are refilled."))
 
     v, t = _clean(r["npr_per_adj_discharge"]), tgt("npr_per_adj_discharge", higher_better=True)
@@ -374,6 +375,157 @@ def scenario(store: DataStore, ccn: str, year: int | None = None, volume_change_
                    "opex_change) + salaries x labor_change",
         "source": source_citation(r, ["Net Patient Revenue", "Less Total Operating Expense",
                                       "Total Salaries From Worksheet A"]),
+    }
+
+
+CAPACITY_FIELDS = [
+    "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+    "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+    "Hospital Total Bed Days Available For Adults & Peds",
+]
+FINANCIAL_FIELDS = ["Net Patient Revenue", "Less Total Operating Expense", "Inpatient Total Charges", "Combined Outpatient + Inpatient Total Charges"]
+# Requested days within this relative tolerance of capacity count as fitting (floating-point noise only).
+_FIT_TOLERANCE = 1e-9
+
+
+def _finite(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _positive(x) -> bool:
+    return _finite(x) and x > 0
+
+
+def capacity_math(baseline_days: float | None, baseline_discharges: float | None, demand_growth_pct: float | None,
+                  alos_days: float | None, available_bed_days: float | None, npr: float | None = None,
+                  opex: float | None = None, inpatient_charges: float | None = None,
+                  total_charges: float | None = None, variable_cost_share: float = 0.35) -> dict:
+    """Annual inpatient demand capped by available bed-days (adults and pediatrics), then priced.
+
+    requested discharges = baseline discharges x (1 + growth)
+    requested days       = requested discharges x average stay   (baseline days x (1 + growth) at the reported stay)
+    served days          = min(requested days, available bed-days)
+    unserved days        = requested days - served days
+    feasible discharges  = requested discharges x served days / requested days
+
+    Only the feasible volume is priced: net patient revenue changes by the feasible discharge change x the
+    inpatient share of charges, through the same arithmetic as ``scenario``.
+    """
+    if not (_positive(baseline_days) and _positive(baseline_discharges)):
+        raise NotFoundError("This report has no adult and pediatric inpatient days or discharges, so capacity "
+                            "cannot be planned.")
+    if demand_growth_pct is None or not _finite(demand_growth_pct) or demand_growth_pct <= -100 or demand_growth_pct > 1000:
+        raise InvalidInputError("Demand growth must be a number above -100% and at most 1000%.")
+    if alos_days is not None and not (_positive(alos_days) and alos_days <= 365):
+        raise InvalidInputError("Average length of stay must be above 0 and at most 365 days.")
+    if available_bed_days is None:
+        raise InvalidInputError("Enter the available bed-days capacity (a planning input), or choose the reported "
+                                "bed days available.")
+    if not _positive(available_bed_days):
+        raise InvalidInputError("Available bed-days must be a number above 0.")
+    if not (_finite(variable_cost_share) and 0 <= variable_cost_share <= 1):
+        raise InvalidInputError("Variable cost share must be between 0 and 1.")
+
+    base_alos = baseline_days / baseline_discharges
+    stay = base_alos if alos_days is None else float(alos_days)
+    growth = 100 + demand_growth_pct
+    req_discharges = baseline_discharges * growth / 100
+    req_days = baseline_days * growth / 100 if alos_days is None else req_discharges * stay
+    cap = float(available_bed_days)
+    binding = req_days > cap * (1 + _FIT_TOLERANCE)
+    served = cap if binding else min(req_days, cap)
+    unserved = req_days - served if binding else 0.0
+    feasible_discharges = req_discharges * served / req_days if binding else req_discharges
+    unserved_discharges = req_discharges - feasible_discharges
+    feasible_change_pct = (feasible_discharges / baseline_discharges - 1) * 100
+
+    financial, financial_note = None, None
+    if not (_positive(npr) and _positive(opex)):
+        financial_note = "Net patient revenue or operating expense is missing for this report, so the feasible volume is not priced."
+    elif not (_positive(inpatient_charges) and _positive(total_charges) and inpatient_charges <= total_charges):
+        financial_note = "Inpatient or total charges are missing for this report, so the inpatient revenue share is unknown and the feasible volume is not priced."
+    else:
+        share = inpatient_charges / total_charges
+        npr_change_pct = feasible_change_pct * share
+        vol = npr_change_pct / 100.0
+        new_rev = npr * (1 + vol)
+        new_opex = opex + opex * variable_cost_share * vol
+        base_income, new_income = npr - opex, new_rev - new_opex
+        base_margin, new_margin = base_income / npr, new_income / new_rev
+        financial = {
+            "inpatient_revenue_share": share,
+            "npr_volume_change_pct": npr_change_pct,
+            "variable_cost_share": variable_cost_share,
+            "baseline": {"net_patient_revenue": npr, "operating_expense": opex, "operating_income": base_income,
+                         "operating_margin": base_margin,
+                         "operating_margin_fmt": format_value("operating_margin", base_margin)},
+            "feasible": {"net_patient_revenue": new_rev, "operating_expense": new_opex, "operating_income": new_income,
+                         "operating_margin": new_margin,
+                         "operating_margin_fmt": format_value("operating_margin", new_margin)},
+            "delta": {"operating_income": new_income - base_income,
+                      "operating_income_fmt": format_usd(new_income - base_income),
+                      "operating_margin_pp": (new_margin - base_margin) * 100},
+        }
+
+    return {
+        "baseline": {"discharges": baseline_discharges, "patient_days": baseline_days, "alos": base_alos,
+                     "utilization": baseline_days / cap},
+        "requested": {"discharges": req_discharges, "patient_days": req_days, "utilization": req_days / cap},
+        "feasible": {"discharges": feasible_discharges, "patient_days": served, "utilization": served / cap,
+                     "volume_change_pct": feasible_change_pct},
+        "unserved": {"patient_days": unserved, "discharges_equivalent": unserved_discharges,
+                     "share_of_requested": unserved / req_days},
+        "capacity_binding": binding,
+        "stay_days": stay,
+        "financial": financial,
+        "financial_note": financial_note,
+    }
+
+
+def capacity_plan(store: DataStore, ccn: str, year: int | None = None, demand_growth_pct: float = 0.0,
+                  alos_days: float | None = None, available_bed_days: float | None = None,
+                  use_reported_capacity: bool = False, variable_cost_share: float = 0.35) -> dict:
+    """Capacity-constrained annual volume plan for one hospital-year (adults and pediatrics, inpatient)."""
+    r = _row(store, ccn, year)
+    reported = _clean(r["ap_bed_days_available"])
+    if use_reported_capacity:
+        if not reported:
+            raise NotFoundError("This report has no bed days available for adults and pediatrics. Enter a capacity "
+                                "planning input instead.")
+        cap, basis = reported, "reported"
+    else:
+        cap, basis = available_bed_days, "planning_input"
+    out = capacity_math(_clean(r["ap_days"]), _clean(r["ap_discharges"]), demand_growth_pct, alos_days, cap,
+                        _clean(r["net_patient_revenue"]), _clean(r["operating_expense"]),
+                        _clean(r["inpatient_charges"]), _clean(r["total_charges"]), variable_cost_share)
+    period = int(r["period_days"])
+    notes = ["Annual planning arithmetic on reported totals: it does not forecast arrivals, set discharge timing or "
+             "prescribe clinical staffing. Not adjusted for case mix, seasonality or daily peaks."]
+    if basis == "reported":
+        notes.append("Capacity uses the reported bed days available for adults and pediatrics (CMS Worksheet S-3). "
+                     "It is a reported figure, not a verified count of staffed beds.")
+    else:
+        notes.append("Capacity is a planning input you supplied, not a reported figure.")
+    if not bool(r["full_year"]):
+        notes.append(f"This report covers {period} days, not a full year; all volumes are for that period.")
+    if out["financial"]:
+        notes.append("Only the feasible volume is priced. Revenue changes by the feasible discharge change x the "
+                     "inpatient share of charges; operating expense moves with volume at the variable cost share (the "
+                     "What-if lever). Payment rates, labor and other levers stay at zero.")
+    return {
+        "hospital": {"ccn": r["ccn"], "name": r["name"], "year": int(r["year"])},
+        "period": {"fiscal_period": f"{_clean(r['fy_begin'])} to {_clean(r['fy_end'])}", "period_days": period,
+                   "full_year": bool(r["full_year"])},
+        "inputs": {"demand_growth_pct": demand_growth_pct, "alos_days": out["stay_days"],
+                   "alos_basis": "report" if alos_days is None else "assumption",
+                   "available_bed_days": cap, "capacity_basis": basis, "variable_cost_share": variable_cost_share},
+        "reference": {"reported_bed_days_available": reported, "reported_beds": _clean(r["beds"])},
+        **{k: out[k] for k in ("baseline", "requested", "feasible", "unserved", "capacity_binding", "financial",
+                               "financial_note")},
+        "formula": "requested days = discharges x (1 + growth) x average stay; served days = min(requested days, "
+                   "available bed-days); feasible discharges = requested discharges x served / requested",
+        "notes": notes,
+        "source": source_citation(r, CAPACITY_FIELDS + FINANCIAL_FIELDS),
     }
 
 

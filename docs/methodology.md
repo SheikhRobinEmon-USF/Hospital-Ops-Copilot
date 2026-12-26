@@ -133,6 +133,61 @@ The default variable cost share is 35%: when volume rises 10%, operating expense
 a planning approximation; hospitals with detailed cost accounting should replace it with their own
 figure.
 
+## Capacity-constrained volume planning
+
+The What-if view also asks whether a change in inpatient demand fits the hospital's bed capacity, and
+prices only the part that fits. It is annual planning on reported totals for adults and pediatrics.
+It does not forecast arrivals, set discharge timing or prescribe clinical staffing.
+
+Inputs:
+
+- **Demand change** (%), applied to the reported adult and pediatric discharges.
+- **Average stay**: the report's own value (adult and pediatric days / discharges) or a stated
+  assumption.
+- **Available bed-days per year** (required): either a planning input the analyst supplies, such as
+  usable or staffed beds x 365, or the reported "bed days available" from CMS Worksheet S-3. The
+  reported figure is labelled as reported: it is not a verified count of staffed beds, and the tool
+  never fills it in silently.
+
+Arithmetic (inpatient counts only, never outpatient-adjusted discharges):
+
+```
+requested discharges = reported discharges x (1 + demand change)
+requested days       = requested discharges x average stay
+served days          = min(requested days, available bed-days)
+unserved days        = requested days - served days
+feasible discharges  = requested discharges x served days / requested days
+```
+
+Only the feasible volume is priced. Net patient revenue changes by the feasible discharge change
+times the inpatient share of charges (inpatient charges / total charges), and operating expense moves
+with volume at the What-if variable cost share. Payment rates, labor and other levers stay at zero.
+
+Guarantees, checked by 25 hand-checked fixtures that both the Python and browser engines must
+reproduce (`tests/fixtures/capacity_cases.json`):
+
+- No change in demand at the reported stay, with capacity that covers it, reproduces the baseline
+  exactly (no unserved days, no change in income).
+- Served days never exceed available bed-days, and a tighter capacity never reduces unmet demand.
+- Missing or invalid inputs (no capacity, demand change at or below -100%, stay outside 0 to 365
+  days, capacity of zero) and reports without inpatient days or discharges hide the results instead
+  of showing a number. Missing charges hide only the pricing.
+
+Worked example (public data): Albany Medical Center Hospital, New York (CCN 330013), 2024 cost
+report (report ID 811021). The report shows 181,650 adult and pediatric patient-days and 34,542
+discharges against 203,862 reported bed days available (89.1% used). With demand up 15%:
+
+| Capacity | Requested days | Served days | Unserved | Feasible stays | Priced income change |
+| --- | --- | --- | --- | --- | --- |
+| No limit (unconstrained projection) | 208,898 | 208,898 | 0 | 39,723 (+15.0%) | +$71.0M |
+| Reported bed days available, 203,862 | 208,898 | 203,862 | 5,036 days (about 958 stays, 2.4%) | 38,766 (+12.2%) | +$57.9M |
+
+An unconstrained projection would overstate the operating income gain by about $13.1M, because about
+958 of the requested stays do not fit the reported bed days. In the model, operating margin moves from
+-13.1% to -7.9% instead of -6.8%. All three outcomes are descriptive arithmetic, not a forecast. A
+capacity input below the days the hospital already delivered (for example 85% of the reported figure)
+reads as a volume loss, which is a prompt to check the input against the baseline.
+
 ## Trends
 
 Trends show each KPI for every available year next to that year's peer median, plus the change

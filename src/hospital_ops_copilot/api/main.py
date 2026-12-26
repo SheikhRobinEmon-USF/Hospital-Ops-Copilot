@@ -143,6 +143,23 @@ class ScenarioIn(BaseModel):
     variable_cost_share: float = Field(0.35, ge=0, le=1)
 
 
+class CapacityIn(BaseModel):
+    """Capacity-constrained volume plan. Ranges are checked by the analytics layer (400 with a clear message)."""
+
+    year: int | None = None
+    demand_growth_pct: float = 0
+    alos_days: float | None = None
+    available_bed_days: float | None = None
+    use_reported_capacity: bool = False
+    variable_cost_share: float = 0.35
+
+
+@app.post("/hospitals/{ccn}/capacity")
+def capacity(ccn: str, body: CapacityIn) -> dict:
+    return _wrap(bm.capacity_plan, get_store(), ccn, body.year, body.demand_growth_pct, body.alos_days,
+                 body.available_bed_days, body.use_reported_capacity, body.variable_cost_share)
+
+
 @app.post("/hospitals/{ccn}/scenario")
 def scenario(ccn: str, body: ScenarioIn) -> dict:
     return _wrap(bm.scenario, get_store(), ccn, body.year, body.volume_change_pct, body.rate_change_pct,

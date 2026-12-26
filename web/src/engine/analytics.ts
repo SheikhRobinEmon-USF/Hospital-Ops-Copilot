@@ -330,7 +330,7 @@ export function opportunities(ds: Dataset, ccn: string, year?: number | null, pe
     const freed = (v - t) * apDis;
     out.push({ area: "Length of stay", kpi: "alos", current: fv("alos", v), target: fv("alos", t), annual_impact_usd: null, impact_type: "capacity",
       formula: "(current - target ALOS) x discharges = bed days freed",
-      assumptions: `Frees about ${pyComma(freed * annualize, 0)} bed days a year (about ${pyComma(freed / period, 1)} staffed beds). Not case-mix adjusted; value depends on whether freed beds are refilled.` });
+      assumptions: `Frees about ${pyComma(freed * annualize, 0)} bed days a year (about ${pyComma(freed / period, 1)} beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled.` });
   }
 
   v = num(r, "npr_per_adj_discharge");
@@ -423,6 +423,162 @@ export function scenario(ds: Dataset, ccn: string, year: number | null | undefin
 }
 
 /* --------------------------------------------------------------------- rankings */
+
+/* --------------------------------------------------------------------- capacity-constrained volume planning */
+
+export const CAPACITY_FIELDS = [
+  "Hospital Total Days (V + XVIII + XIX + Unknown) For Adults & Peds",
+  "Hospital Total Discharges (V + XVIII + XIX + Unknown) For Adults & Peds",
+  "Hospital Total Bed Days Available For Adults & Peds",
+];
+const FINANCIAL_FIELDS = ["Net Patient Revenue", "Less Total Operating Expense", "Inpatient Total Charges", "Combined Outpatient + Inpatient Total Charges"];
+const FIT_TOLERANCE = 1e-9;
+
+const finite = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x);
+const positive = (x: unknown): x is number => finite(x) && x > 0;
+
+/** Port of benchmark.capacity_math: annual inpatient demand capped by available bed-days, then priced. */
+export function capacityMath(
+  baselineDays: number | null | undefined,
+  baselineDischarges: number | null | undefined,
+  demandGrowthPct: number | null | undefined,
+  alosDays: number | null | undefined,
+  availableBedDays: number | null | undefined,
+  npr?: number | null,
+  opex?: number | null,
+  inpatientCharges?: number | null,
+  totalCharges?: number | null,
+  variableCostShare = 0.35,
+) {
+  if (!(positive(baselineDays) && positive(baselineDischarges)))
+    throw new NotFoundError("This report has no adult and pediatric inpatient days or discharges, so capacity cannot be planned.");
+  if (demandGrowthPct === null || demandGrowthPct === undefined || !finite(demandGrowthPct) || demandGrowthPct <= -100 || demandGrowthPct > 1000)
+    throw new InvalidInputError("Demand growth must be a number above -100% and at most 1000%.");
+  if (alosDays !== null && alosDays !== undefined && !(positive(alosDays) && alosDays <= 365))
+    throw new InvalidInputError("Average length of stay must be above 0 and at most 365 days.");
+  if (availableBedDays === null || availableBedDays === undefined)
+    throw new InvalidInputError("Enter the available bed-days capacity (a planning input), or choose the reported bed days available.");
+  if (!positive(availableBedDays)) throw new InvalidInputError("Available bed-days must be a number above 0.");
+  if (!(finite(variableCostShare) && variableCostShare >= 0 && variableCostShare <= 1))
+    throw new InvalidInputError("Variable cost share must be between 0 and 1.");
+
+  const baseAlos = baselineDays / baselineDischarges;
+  const custom = alosDays !== null && alosDays !== undefined;
+  const stay = custom ? alosDays : baseAlos;
+  const growth = 100 + demandGrowthPct;
+  const reqDischarges = (baselineDischarges * growth) / 100;
+  const reqDays = custom ? reqDischarges * stay : (baselineDays * growth) / 100;
+  const cap = availableBedDays;
+  const binding = reqDays > cap * (1 + FIT_TOLERANCE);
+  const served = binding ? cap : Math.min(reqDays, cap);
+  const unserved = binding ? reqDays - served : 0.0;
+  const feasibleDischarges = binding ? (reqDischarges * served) / reqDays : reqDischarges;
+  const unservedDischarges = reqDischarges - feasibleDischarges;
+  const feasibleChangePct = (feasibleDischarges / baselineDischarges - 1) * 100;
+
+  let financial = null;
+  let financialNote: string | null = null;
+  if (!(positive(npr) && positive(opex))) {
+    financialNote = "Net patient revenue or operating expense is missing for this report, so the feasible volume is not priced.";
+  } else if (!(positive(inpatientCharges) && positive(totalCharges) && inpatientCharges <= totalCharges)) {
+    financialNote =
+      "Inpatient or total charges are missing for this report, so the inpatient revenue share is unknown and the feasible volume is not priced.";
+  } else {
+    const share = inpatientCharges / totalCharges;
+    const nprChangePct = feasibleChangePct * share;
+    const vol = nprChangePct / 100.0;
+    const newRev = npr * (1 + vol);
+    const newOpex = opex + opex * variableCostShare * vol;
+    const baseIncome = npr - opex;
+    const newIncome = newRev - newOpex;
+    const baseMargin = baseIncome / npr;
+    const newMargin = newIncome / newRev;
+    financial = {
+      inpatient_revenue_share: share,
+      npr_volume_change_pct: nprChangePct,
+      variable_cost_share: variableCostShare,
+      baseline: { net_patient_revenue: npr, operating_expense: opex, operating_income: baseIncome, operating_margin: baseMargin, operating_margin_fmt: "" },
+      feasible: { net_patient_revenue: newRev, operating_expense: newOpex, operating_income: newIncome, operating_margin: newMargin, operating_margin_fmt: "" },
+      delta: { operating_income: newIncome - baseIncome, operating_income_fmt: formatUsd(newIncome - baseIncome), operating_margin_pp: (newMargin - baseMargin) * 100 },
+    };
+  }
+  return {
+    baseline: { discharges: baselineDischarges, patient_days: baselineDays, alos: baseAlos, utilization: baselineDays / cap },
+    requested: { discharges: reqDischarges, patient_days: reqDays, utilization: reqDays / cap },
+    feasible: { discharges: feasibleDischarges, patient_days: served, utilization: served / cap, volume_change_pct: feasibleChangePct },
+    unserved: { patient_days: unserved, discharges_equivalent: unservedDischarges, share_of_requested: unserved / reqDays },
+    capacity_binding: binding,
+    stay_days: stay,
+    financial,
+    financial_note: financialNote,
+  };
+}
+
+export function capacityPlan(
+  ds: Dataset,
+  ccn: string,
+  year?: number | null,
+  demandGrowthPct: number | null = 0,
+  alosDays: number | null = null,
+  availableBedDays: number | null = null,
+  useReportedCapacity = false,
+  variableCostShare = 0.35,
+) {
+  const r = mustRow(ds, ccn, year);
+  const reported = num(r, "ap_bed_days_available");
+  let cap: number | null;
+  let basis: "reported" | "planning_input";
+  if (useReportedCapacity) {
+    if (!reported) throw new NotFoundError("This report has no bed days available for adults and pediatrics. Enter a capacity planning input instead.");
+    cap = reported;
+    basis = "reported";
+  } else {
+    cap = availableBedDays;
+    basis = "planning_input";
+  }
+  const out = capacityMath(
+    num(r, "ap_days"), num(r, "ap_discharges"), demandGrowthPct, alosDays, cap,
+    num(r, "net_patient_revenue"), num(r, "operating_expense"), num(r, "inpatient_charges"), num(r, "total_charges"), variableCostShare,
+  );
+  if (out.financial) {
+    out.financial.baseline.operating_margin_fmt = formatValue(ds, "operating_margin", out.financial.baseline.operating_margin);
+    out.financial.feasible.operating_margin_fmt = formatValue(ds, "operating_margin", out.financial.feasible.operating_margin);
+  }
+  const period = num(r, "period_days")!;
+  const notes = [
+    "Annual planning arithmetic on reported totals: it does not forecast arrivals, set discharge timing or prescribe clinical staffing. Not adjusted for case mix, seasonality or daily peaks.",
+  ];
+  if (basis === "reported")
+    notes.push("Capacity uses the reported bed days available for adults and pediatrics (CMS Worksheet S-3). It is a reported figure, not a verified count of staffed beds.");
+  else notes.push("Capacity is a planning input you supplied, not a reported figure.");
+  if (!r.full_year) notes.push(`This report covers ${period} days, not a full year; all volumes are for that period.`);
+  if (out.financial)
+    notes.push("Only the feasible volume is priced. Revenue changes by the feasible discharge change x the inpatient share of charges; operating expense moves with volume at the variable cost share (the What-if lever). Payment rates, labor and other levers stay at zero.");
+  return {
+    hospital: { ccn: r.ccn, name: r.name, year: r.year },
+    period: { fiscal_period: `${r.fy_begin} to ${r.fy_end}`, period_days: period, full_year: r.full_year },
+    inputs: {
+      demand_growth_pct: demandGrowthPct as number,
+      alos_days: out.stay_days,
+      alos_basis: (alosDays === null || alosDays === undefined ? "report" : "assumption") as "report" | "assumption",
+      available_bed_days: cap as number,
+      capacity_basis: basis,
+      variable_cost_share: variableCostShare,
+    },
+    reference: { reported_bed_days_available: reported, reported_beds: num(r, "beds") },
+    baseline: out.baseline,
+    requested: out.requested,
+    feasible: out.feasible,
+    unserved: out.unserved,
+    capacity_binding: out.capacity_binding,
+    financial: out.financial,
+    financial_note: out.financial_note,
+    formula:
+      "requested days = discharges x (1 + growth) x average stay; served days = min(requested days, available bed-days); feasible discharges = requested discharges x served / requested",
+    notes,
+    source: sourceCitation(r, [...CAPACITY_FIELDS, ...FINANCIAL_FIELDS]),
+  };
+}
 
 export function rank(ds: Dataset, kpi: string, year?: number | null, state?: string | null, facilityType?: string | null, minBeds = 0, topN = 10, bestFirst = true) {
   const k = ds.kpiByKey.get(kpi);
