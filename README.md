@@ -28,6 +28,9 @@ Pick any of the 6,264 Medicare-certified US hospitals in the CMS Hospital Provid
   revenue yield. Every formula and assumption is shown, and overlapping gaps are not double-counted.
 - **Trends** against the peer median for every year on file.
 - **What-if scenarios** for volume, payment rate, operating expense, and labor cost changes.
+- **Capacity-constrained volume planning.** Cap a change in inpatient demand at the bed-days actually
+  available (a labelled planning input or the reported figure), see unserved days and feasible stays,
+  and price only the feasible volume. See [methodology](docs/methodology.md#capacity-constrained-volume-planning).
 - **Market rankings** by any KPI, state, facility type, and size.
 - **A copilot** that answers plain-English questions ("Where are our biggest savings
   opportunities?", "What happens to our margin if labor costs rise 4%?") with a local LLM. The model
@@ -166,7 +169,7 @@ curl -X POST localhost:8000/ask -H "content-type: application/json" -d '{"questi
 ```
 
 Endpoints: `/health`, `/models`, `/kpis`, `/hospitals/search`, `/hospitals/{ccn}`, `/hospitals/{ccn}/benchmark`,
-`/hospitals/{ccn}/opportunities`, `/hospitals/{ccn}/trend`, `/hospitals/{ccn}/scenario`,
+`/hospitals/{ccn}/opportunities`, `/hospitals/{ccn}/trend`, `/hospitals/{ccn}/scenario`, `/hospitals/{ccn}/capacity`,
 `/hospitals/{ccn}/insights`, `/rankings/{kpi}`, `/ask`, and `/ask/stream` (server-sent events).
 
 ## Screens

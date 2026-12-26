@@ -510,8 +510,8 @@ def capacity_plan(store: DataStore, ccn: str, year: int | None = None, demand_gr
         notes.append(f"This report covers {period} days, not a full year; all volumes are for that period.")
     if out["financial"]:
         notes.append("Only the feasible volume is priced. Revenue changes by the feasible discharge change x the "
-                     "inpatient share of charges; variable cost follows the What-if model. Payment rates, labor and "
-                     "other levers stay at zero.")
+                     "inpatient share of charges; operating expense moves with volume at the variable cost share (the "
+                     "What-if lever). Payment rates, labor and other levers stay at zero.")
     return {
         "hospital": {"ccn": r["ccn"], "name": r["name"], "year": int(r["year"])},
         "period": {"fiscal_period": f"{_clean(r['fy_begin'])} to {_clean(r['fy_end'])}", "period_days": period,

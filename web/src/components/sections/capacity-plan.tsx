@@ -32,7 +32,7 @@ function parse(text: string): number | null {
  * explicitly labelled capacity, and only the feasible volume is priced. All arithmetic runs in the
  * shared analytics engine (Python API or the in-browser port).
  */
-export function CapacityPlanner() {
+export function CapacityPlanner({ variableCostShare = 0.35 }: { variableCostShare?: number }) {
   const { ccn, year } = useWorkspace();
   const profile = useProfile();
   const ids = useId();
@@ -60,12 +60,20 @@ export function CapacityPlanner() {
     alos_days: stayMode === "assumption" ? parse(stayText) : null,
     available_bed_days: capMode === "planning" ? parse(capText) : null,
     use_reported_capacity: capMode === "reported",
+    variable_cost_share: variableCostShare,
   };
+  // Malformed text is caught here so both engines (browser and API) never see it.
+  const formError =
+    stayMode === "assumption" && Number.isNaN(input.alos_days)
+      ? "The average stay assumption must be a number of days."
+      : capMode === "planning" && Number.isNaN(input.available_bed_days)
+        ? "Available bed-days must be a number, for example 190000."
+        : null;
   const deferred = useDeferredValue(input);
   const q = useQuery({
     queryKey: ["capacity", ccn, deferred],
     queryFn: () => api.capacity(ccn, deferred),
-    enabled: capMode !== null,
+    enabled: capMode !== null && formError === null,
     // Keep the last result on screen while typing, but never across a hospital or year change.
     placeholderData: (prev, prevQuery) =>
       prev && prevQuery?.queryKey[1] === ccn && (prevQuery.queryKey[2] as CapacityInput).year === year ? prev : undefined,
@@ -140,9 +148,11 @@ export function CapacityPlanner() {
           </fieldset>
         </div>
 
-        <div aria-live="polite" className="@container min-w-0">
+        <div className="@container min-w-0">
           {capMode === null ? (
             <Prompt>Choose a capacity to see results: enter the bed-days you can actually staff, or use the reported figure, which is labelled as reported.</Prompt>
+          ) : formError ? (
+            <Prompt>Results hidden: {formError}</Prompt>
           ) : q.isError && !(q.error instanceof ApiError && q.error.status < 500) ? (
             <Prompt tone="error">Could not run the capacity plan: {String(q.error instanceof Error ? q.error.message : q.error)}</Prompt>
           ) : q.isError ? (
@@ -173,7 +183,7 @@ export function Results({ plan, stale }: { plan: CapacityPlan; stale?: boolean }
   const w = (v: number) => `${(v / scale) * 100}%`;
   return (
     <div className={cn("space-y-5 transition-opacity", stale && "opacity-80")}>
-      <div className="flex flex-wrap items-center gap-2">
+      <div role="status" className="flex flex-wrap items-center gap-2">
         <span
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset",

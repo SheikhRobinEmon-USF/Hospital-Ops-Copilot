@@ -115,7 +115,7 @@ export function Scenario() {
           )}
         </Card>
       </div>
-      <CapacityPlanner />
+      <CapacityPlanner variableCostShare={deferred.variable_cost_share} />
     </div>
   );
 }
