@@ -5,7 +5,13 @@
  */
 
 import { type Dataset, num, type Row } from "./data";
+import { classifyPeriod, peerPeriodCheck } from "./periods";
 import { ordinal, pyComma, pyFixed, pyPercent0, pyRound, pySigned } from "./pyfmt";
+
+/** Fiscal start, end, duration and comparability status of one report (Python report_period). */
+export function reportPeriod(r: Row) {
+  return classifyPeriod(r.fy_begin, r.fy_end);
+}
 
 export const SOURCE_NAME = "CMS Hospital Provider Cost Report (HCRIS, form CMS-2552-10)";
 export const PEER_DIMENSIONS: Record<string, string> = {
@@ -128,6 +134,7 @@ export function profile(ds: Dataset, ccn: string, year?: number | null) {
     beds: num(r, "beds"),
     bed_band: r.bed_band,
     full_year_report: r.full_year,
+    period: reportPeriod(r),
     financials: {
       net_patient_revenue: num(r, "net_patient_revenue"),
       operating_expense: num(r, "operating_expense"),
@@ -254,6 +261,7 @@ export function benchmark(ds: Dataset, ccn: string, year?: number | null, peerDi
       relaxed_dimensions: pg.relaxed,
       note: "Peers are other hospitals with full-year reports in the same year.",
     },
+    period_check: peerPeriodCheck(reportPeriod(r), pg.frame.map((p) => [p.fy_begin, p.fy_end] as [unknown, unknown])),
     kpis: rows,
     source: sourceCitation(r, [...fieldSet].sort(pyStringCompare)),
   };
@@ -275,20 +283,31 @@ export function opportunities(ds: Dataset, ccn: string, year?: number | null, pe
     if (s.length < 3) return null;
     return npPercentile(s, [higherBetter ? 100 - q : q])[0];
   };
+  const rp = reportPeriod(r);
   const pd = num(r, "period_days");
   const period = pd !== null ? pd : 365.0;
-  const annualize = period > 0 ? 365.0 / period : 1.0;
+  // Guardrail: dollar figures are annualized only for comparable periods (standard, or a documented adjustment).
+  const annualize = rp.comparable ? 365.0 / period : null;
+  const excludedNote = rp.period_days
+    ? ` Not annualized: this report covers ${rp.period_days} days, so no annual dollar figure is shown.`
+    : " Not annualized: the report period is unknown.";
   const fv = (k: string, v: number | null) => formatValue(ds, k, v);
-  const out: { area: string; kpi: string; current: string; target: string; annual_impact_usd: number | null; impact_type: string; formula: string; assumptions: string }[] = [];
+  type Opp = { area: string; kpi: string; current: string; target: string; annual_impact_usd: number | null; impact_type: string; formula: string; assumptions: string; period_excluded: boolean };
+  const out: Opp[] = [];
+  /** An annualized dollar figure, withheld when the report period is not comparable. */
+  const annualOpp = (o: Omit<Opp, "period_excluded" | "annual_impact_usd">, amount: number): Opp =>
+    annualize === null
+      ? { ...o, annual_impact_usd: null, assumptions: o.assumptions + excludedNote, period_excluded: true }
+      : { ...o, annual_impact_usd: amount * annualize, period_excluded: false };
 
   let v = num(r, "opex_per_adj_discharge");
   let t = tgt("opex_per_adj_discharge");
   const adj = num(r, "adj_discharges");
   if (v && t && adj && v > t) {
-    out.push({ area: "Unit cost", kpi: "opex_per_adj_discharge", current: fv("opex_per_adj_discharge", v), target: fv("opex_per_adj_discharge", t),
-      annual_impact_usd: (v - t) * adj * annualize, impact_type: "cost savings",
+    out.push(annualOpp({ area: "Unit cost", kpi: "opex_per_adj_discharge", current: fv("opex_per_adj_discharge", v), target: fv("opex_per_adj_discharge", t),
+      impact_type: "cost savings",
       formula: "(current - target cost per adjusted discharge) x adjusted discharges",
-      assumptions: "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack." });
+      assumptions: "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack." }, (v - t) * adj));
   }
 
   v = num(r, "fte_per_adj_occupied_bed");
@@ -297,20 +316,20 @@ export function opportunities(ds: Dataset, ccn: string, year?: number | null, pe
   const sal = num(r, "salaries");
   if (v && t && fte && sal && v > t) {
     const excessFte = fte * (1 - t / v);
-    out.push({ area: "Staffing productivity", kpi: "fte_per_adj_occupied_bed", current: fv("fte_per_adj_occupied_bed", v), target: fv("fte_per_adj_occupied_bed", t),
-      annual_impact_usd: excessFte * (sal / fte) * annualize, impact_type: "cost savings",
+    out.push(annualOpp({ area: "Staffing productivity", kpi: "fte_per_adj_occupied_bed", current: fv("fte_per_adj_occupied_bed", v), target: fv("fte_per_adj_occupied_bed", t),
+      impact_type: "cost savings",
       formula: "FTEs above target x average salary per FTE (Total Salaries / FTEs)",
-      assumptions: `About ${pyComma(excessFte, 0)} FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.` });
+      assumptions: `About ${pyComma(excessFte, 0)} FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.` }, excessFte * (sal / fte)));
   }
 
   v = num(r, "contract_labor_ratio");
   t = tgt("contract_labor_ratio");
   if (v !== null && t !== null && sal && v > t) {
     const excess = (v - t) * sal;
-    out.push({ area: "Contract labor", kpi: "contract_labor_ratio", current: fv("contract_labor_ratio", v), target: fv("contract_labor_ratio", t),
-      annual_impact_usd: excess * contractPremium * annualize, impact_type: "cost savings",
+    out.push(annualOpp({ area: "Contract labor", kpi: "contract_labor_ratio", current: fv("contract_labor_ratio", v), target: fv("contract_labor_ratio", t),
+      impact_type: "cost savings",
       formula: `(current - target ratio) x salaries x ${pyPercent0(contractPremium)} contract premium`,
-      assumptions: `Assumes converting excess contract labor to employed staff saves ${pyPercent0(contractPremium)} of that spend.` });
+      assumptions: `Assumes converting excess contract labor to employed staff saves ${pyPercent0(contractPremium)} of that spend.` }, excess * contractPremium));
   }
 
   v = num(r, "days_in_ar");
@@ -320,7 +339,7 @@ export function opportunities(ds: Dataset, ccn: string, year?: number | null, pe
     out.push({ area: "Revenue cycle", kpi: "days_in_ar", current: fv("days_in_ar", v), target: fv("days_in_ar", t),
       annual_impact_usd: ((v - t) * npr) / period, impact_type: "one-time cash release",
       formula: "(current - target days in A/R) x daily net patient revenue",
-      assumptions: "A one-time working capital improvement, not recurring profit." });
+      assumptions: "A one-time working capital improvement, not recurring profit.", period_excluded: false });
   }
 
   v = num(r, "alos");
@@ -330,31 +349,39 @@ export function opportunities(ds: Dataset, ccn: string, year?: number | null, pe
     const freed = (v - t) * apDis;
     out.push({ area: "Length of stay", kpi: "alos", current: fv("alos", v), target: fv("alos", t), annual_impact_usd: null, impact_type: "capacity",
       formula: "(current - target ALOS) x discharges = bed days freed",
-      assumptions: `Frees about ${pyComma(freed * annualize, 0)} bed days a year (about ${pyComma(freed / period, 1)} beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled.` });
+      assumptions: `${annualize !== null ? `Frees about ${pyComma(freed * annualize, 0)} bed days a year` : `Frees about ${pyComma(freed, 0)} bed days over this ${pyComma(period, 0)}-day report`} (about ${pyComma(freed / period, 1)} beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled.`, period_excluded: false });
   }
 
   v = num(r, "npr_per_adj_discharge");
   t = tgt("npr_per_adj_discharge", true);
   if (v && t && adj && v < t) {
-    out.push({ area: "Revenue yield", kpi: "npr_per_adj_discharge", current: fv("npr_per_adj_discharge", v), target: fv("npr_per_adj_discharge", t),
-      annual_impact_usd: (t - v) * adj * annualize, impact_type: "revenue upside",
+    out.push(annualOpp({ area: "Revenue yield", kpi: "npr_per_adj_discharge", current: fv("npr_per_adj_discharge", v), target: fv("npr_per_adj_discharge", t),
+      impact_type: "revenue upside",
       formula: "(target - current net revenue per adjusted discharge) x adjusted discharges",
-      assumptions: "Largely driven by payer mix and contracts. Treat as an upper bound." });
+      assumptions: "Largely driven by payer mix and contracts. Treat as an upper bound." }, (t - v) * adj));
   }
 
   const items = out
-    .map((o) => ({ ...o, annual_impact_fmt: o.annual_impact_usd !== null ? formatUsd(o.annual_impact_usd) : "n/a" }))
+    .map((o) => ({ ...o, annual_impact_fmt: o.annual_impact_usd !== null ? formatUsd(o.annual_impact_usd) : o.period_excluded ? "not annualized" : "n/a" }))
     .sort((a, b) => -(a.annual_impact_usd || 0) - -(b.annual_impact_usd || 0));
   const byArea = new Map(items.map((o) => [o.area, o.annual_impact_usd || 0]));
   const labor = (byArea.get("Staffing productivity") ?? 0) + (byArea.get("Contract labor") ?? 0);
-  const recurring = Math.max(byArea.get("Unit cost") ?? 0, labor);
+  const recurring = annualize !== null ? Math.max(byArea.get("Unit cost") ?? 0, labor) : null;
+  const periodNote =
+    rp.status === "standard"
+      ? null
+      : rp.comparable
+        ? `${rp.label}: ${rp.flags[0].message} ${rp.adjustment}`
+        : `${rp.label}. ${rp.flags.map((f) => f.message).join(" ")} Annual dollar figures are withheld; the KPI gaps are still shown.`;
   return {
     hospital: { ccn: r.ccn, name: r.name, year: r.year },
     target: target === "median" ? "peer median" : "peer top quartile",
     peer_group: { definition: describePeers(pg), n_hospitals: pg.frame.length },
     opportunities: items,
     total_recurring_cost_savings_usd: recurring,
-    total_recurring_cost_savings_fmt: formatUsd(recurring),
+    total_recurring_cost_savings_fmt: recurring !== null ? formatUsd(recurring) : "not annualized",
+    period_check: rp,
+    period_note: periodNote,
     total_note: "Recurring cost savings = the larger of the unit-cost gap and the labor gaps, because labor gaps are part of unit cost. Cash release and revenue upside are reported separately.",
     caveat: "Benchmarks show where to look, not what to cut. Validate each gap against case mix and service mix before setting targets.",
     source: sourceCitation(r, ["Less Total Operating Expense", "FTE - Employees on Payroll", "Total Salaries From Worksheet A", "Contract Labor: Direct Patient Care", "Accounts Receivable", "Net Patient Revenue"]),
@@ -369,7 +396,8 @@ export function trend(ds: Dataset, ccn: string, kpis?: string[] | null, peerDims
   const keys = (kpis && kpis.length ? kpis : ["operating_margin", "opex_per_adj_discharge", "npr_per_adj_discharge", "occupancy_rate", "alos", "fte_per_adj_occupied_bed"]).filter((k) => ds.kpiByKey.has(k));
   const series = hist.map((r) => {
     const pg = peerGroup(ds, r, peerDims);
-    const point: Record<string, number | boolean | null> = { year: r.year, full_year_report: r.full_year };
+    const rp = reportPeriod(r);
+    const point: Record<string, number | boolean | string | null> = { year: r.year, full_year_report: r.full_year, period_status: rp.status, period_days: rp.period_days };
     for (const k of keys) {
       point[k] = num(r, k);
       point[`${k}_peer_median`] = median(values(pg.frame, k));
@@ -377,8 +405,10 @@ export function trend(ds: Dataset, ccn: string, kpis?: string[] | null, peerDims
     return point;
   });
   const change: Record<string, unknown> = {};
-  const first = series[0];
-  const last = series.at(-1)!;
+  // Guardrail: the first-to-last change uses comparable reports only (standard or adjusted periods).
+  const comparable = series.filter((p) => p.period_status !== "incompatible");
+  const excludedYears = series.filter((p) => p.period_status === "incompatible").map((p) => p.year as number);
+  const [first, last] = comparable.length ? [comparable[0], comparable.at(-1)!] : [series[0], series[0]];
   for (const k of keys) {
     const a = first[k] as number | null;
     const b = last[k] as number | null;
@@ -394,7 +424,13 @@ export function trend(ds: Dataset, ccn: string, kpis?: string[] | null, peerDims
   const r0 = hist.at(-1)!;
   const fieldSet = new Set<string>();
   for (const k of keys) ds.kpiByKey.get(k)!.fields.forEach((f) => fieldSet.add(f));
-  return { hospital: { ccn: r0.ccn, name: r0.name }, kpis: keys, series, change, source: sourceCitation(r0, [...fieldSet].sort(pyStringCompare)) };
+  return {
+    hospital: { ccn: r0.ccn, name: r0.name }, kpis: keys, series, change,
+    period_excluded_years: excludedYears,
+    period_note: excludedYears.length
+      ? `Change excludes ${excludedYears.join(", ")}: the report period is not comparable (not a full year or not readable).`
+      : null,
+    source: sourceCitation(r0, [...fieldSet].sort(pyStringCompare)) };
 }
 
 /* --------------------------------------------------------------------- scenario */
@@ -551,12 +587,14 @@ export function capacityPlan(
   if (basis === "reported")
     notes.push("Capacity uses the reported bed days available for adults and pediatrics (CMS Worksheet S-3). It is a reported figure, not a verified count of staffed beds.");
   else notes.push("Capacity is a planning input you supplied, not a reported figure.");
-  if (!r.full_year) notes.push(`This report covers ${period} days, not a full year; all volumes are for that period.`);
+  const rp = reportPeriod(r);
+  if (rp.status !== "standard")
+    notes.push(`${rp.label}: this report covers ${period} days, not 12 calendar months; all volumes and capacity are for that period.`);
   if (out.financial)
     notes.push("Only the feasible volume is priced. Revenue changes by the feasible discharge change x the inpatient share of charges; operating expense moves with volume at the variable cost share (the What-if lever). Payment rates, labor and other levers stay at zero.");
   return {
     hospital: { ccn: r.ccn, name: r.name, year: r.year },
-    period: { fiscal_period: `${r.fy_begin} to ${r.fy_end}`, period_days: period, full_year: r.full_year },
+    period: { fiscal_period: `${r.fy_begin} to ${r.fy_end}`, period_days: period, full_year: r.full_year, status: rp.status, flags: rp.flags },
     inputs: {
       demand_growth_pct: demandGrowthPct as number,
       alos_days: out.stay_days,

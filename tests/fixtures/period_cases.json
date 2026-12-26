@@ -1,0 +1,624 @@
+{
+ "note": "Fiscal-period guardrail cases. I* must all be flagged as not comparable. Checked by tests/test_periods.py and web/src/engine/periods.test.ts.",
+ "periods": [
+  {
+   "id": "I01",
+   "why": "begin date missing",
+   "fy_begin": null,
+   "fy_end": "2024-12-31",
+   "expect": {
+    "status": "incompatible",
+    "period_days": null,
+    "flags": [
+     "missing_dates"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I02",
+   "why": "end date missing",
+   "fy_begin": "2024-01-01",
+   "fy_end": null,
+   "expect": {
+    "status": "incompatible",
+    "period_days": null,
+    "flags": [
+     "missing_dates"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I03",
+   "why": "both dates blank (as exported)",
+   "fy_begin": "",
+   "fy_end": "",
+   "expect": {
+    "status": "incompatible",
+    "period_days": null,
+    "flags": [
+     "missing_dates"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I04",
+   "why": "end date not ISO",
+   "fy_begin": "2024-01-01",
+   "fy_end": "12/31/2024",
+   "expect": {
+    "status": "incompatible",
+    "period_days": null,
+    "flags": [
+     "missing_dates"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I05",
+   "why": "not a calendar date",
+   "fy_begin": "2024-01-01",
+   "fy_end": "2024-02-30",
+   "expect": {
+    "status": "incompatible",
+    "period_days": null,
+    "flags": [
+     "missing_dates"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I06",
+   "why": "dates reversed",
+   "fy_begin": "2024-12-31",
+   "fy_end": "2024-01-01",
+   "expect": {
+    "status": "incompatible",
+    "period_days": -364,
+    "flags": [
+     "end_before_begin"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I07",
+   "why": "end one day before begin",
+   "fy_begin": "2024-01-02",
+   "fy_end": "2024-01-01",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 0,
+    "flags": [
+     "end_before_begin"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I08",
+   "why": "a one-day report",
+   "fy_begin": "2024-06-01",
+   "fy_end": "2024-06-01",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 1,
+    "flags": [
+     "short_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I09",
+   "why": "19 days, the shortest in the data",
+   "fy_begin": "2024-03-01",
+   "fy_end": "2024-03-19",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 19,
+    "flags": [
+     "short_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I10",
+   "why": "six months",
+   "fy_begin": "2024-01-01",
+   "fy_end": "2024-06-30",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 182,
+    "flags": [
+     "short_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I11",
+   "why": "change of ownership mid-year",
+   "fy_begin": "2023-07-01",
+   "fy_end": "2023-11-15",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 138,
+    "flags": [
+     "short_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I12",
+   "why": "nine months",
+   "fy_begin": "2024-04-01",
+   "fy_end": "2024-12-31",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 275,
+    "flags": [
+     "short_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I13",
+   "why": "300 days: was enough for peer membership, not for annualizing",
+   "fy_begin": "2024-01-01",
+   "fy_end": "2024-10-26",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 300,
+    "flags": [
+     "short_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I14",
+   "why": "359 days",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2023-12-25",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 359,
+    "flags": [
+     "short_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I15",
+   "why": "363 days, one short of a 52-week year",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2023-12-29",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 363,
+    "flags": [
+     "short_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I16",
+   "why": "367 days",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2024-01-02",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 367,
+    "flags": [
+     "long_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I17",
+   "why": "370 days, one short of a 53-week year",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2024-01-05",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 370,
+    "flags": [
+     "long_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I18",
+   "why": "372 days, one over a 53-week year",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2024-01-07",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 372,
+    "flags": [
+     "long_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I19",
+   "why": "13 months",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2024-01-31",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 396,
+    "flags": [
+     "long_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I20",
+   "why": "473 days, the longest in the data",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2024-04-17",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 473,
+    "flags": [
+     "long_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "I21",
+   "why": "two years in one report",
+   "fy_begin": "2022-01-01",
+   "fy_end": "2023-12-31",
+   "expect": {
+    "status": "incompatible",
+    "period_days": 730,
+    "flags": [
+     "long_period"
+    ],
+    "annualization_factor": null
+   }
+  },
+  {
+   "id": "S01",
+   "why": "calendar year, leap",
+   "fy_begin": "2024-01-01",
+   "fy_end": "2024-12-31",
+   "expect": {
+    "status": "standard",
+    "period_days": 366,
+    "flags": [],
+    "annualization_factor": 0.9972677595628415
+   }
+  },
+  {
+   "id": "S02",
+   "why": "calendar year",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2023-12-31",
+   "expect": {
+    "status": "standard",
+    "period_days": 365,
+    "flags": [],
+    "annualization_factor": 1.0
+   }
+  },
+  {
+   "id": "S03",
+   "why": "June year end",
+   "fy_begin": "2023-07-01",
+   "fy_end": "2024-06-30",
+   "expect": {
+    "status": "standard",
+    "period_days": 366,
+    "flags": [],
+    "annualization_factor": 0.9972677595628415
+   }
+  },
+  {
+   "id": "S04",
+   "why": "September year end",
+   "fy_begin": "2022-10-01",
+   "fy_end": "2023-09-30",
+   "expect": {
+    "status": "standard",
+    "period_days": 365,
+    "flags": [],
+    "annualization_factor": 1.0
+   }
+  },
+  {
+   "id": "S05",
+   "why": "12 months starting mid-month",
+   "fy_begin": "2023-03-15",
+   "fy_end": "2024-03-14",
+   "expect": {
+    "status": "standard",
+    "period_days": 366,
+    "flags": [],
+    "annualization_factor": 0.9972677595628415
+   }
+  },
+  {
+   "id": "S06",
+   "why": "starts on a leap day",
+   "fy_begin": "2024-02-29",
+   "fy_end": "2025-02-27",
+   "expect": {
+    "status": "standard",
+    "period_days": 365,
+    "flags": [],
+    "annualization_factor": 1.0
+   }
+  },
+  {
+   "id": "S07",
+   "why": "ends the day before 12 months",
+   "fy_begin": "2023-02-28",
+   "fy_end": "2024-02-27",
+   "expect": {
+    "status": "standard",
+    "period_days": 365,
+    "flags": [],
+    "annualization_factor": 1.0
+   }
+  },
+  {
+   "id": "A01",
+   "why": "52-week year",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2023-12-30",
+   "expect": {
+    "status": "adjusted",
+    "period_days": 364,
+    "flags": [
+     "week_based_year"
+    ],
+    "annualization_factor": 1.0027472527472527
+   }
+  },
+  {
+   "id": "A02",
+   "why": "53-week year",
+   "fy_begin": "2022-12-25",
+   "fy_end": "2023-12-30",
+   "expect": {
+    "status": "adjusted",
+    "period_days": 371,
+    "flags": [
+     "week_based_year"
+    ],
+    "annualization_factor": 0.9838274932614556
+   }
+  },
+  {
+   "id": "A03",
+   "why": "365 days, not 12 calendar months",
+   "fy_begin": "2024-01-02",
+   "fy_end": "2024-12-31",
+   "expect": {
+    "status": "adjusted",
+    "period_days": 365,
+    "flags": [
+     "irregular_window"
+    ],
+    "annualization_factor": 1.0
+   }
+  },
+  {
+   "id": "A04",
+   "why": "366 days, not 12 calendar months",
+   "fy_begin": "2023-01-01",
+   "fy_end": "2024-01-01",
+   "expect": {
+    "status": "adjusted",
+    "period_days": 366,
+    "flags": [
+     "irregular_window"
+    ],
+    "annualization_factor": 0.9972677595628415
+   }
+  }
+ ],
+ "pairs": [
+  {
+   "id": "X01",
+   "why": "same window",
+   "a": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "b": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "expect": {
+    "compatible": true,
+    "overlap_days": 366,
+    "reasons": []
+   }
+  },
+  {
+   "id": "X02",
+   "why": "June year end, overlap 184 of 365",
+   "a": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "b": [
+    "2024-07-01",
+    "2025-06-30"
+   ],
+   "expect": {
+    "compatible": true,
+    "overlap_days": 184,
+    "reasons": []
+   }
+  },
+  {
+   "id": "X03",
+   "why": "September year end, overlap 92",
+   "a": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "b": [
+    "2024-10-01",
+    "2025-09-30"
+   ],
+   "expect": {
+    "compatible": false,
+    "overlap_days": 92,
+    "reasons": [
+     "nonaligned_window"
+    ]
+   }
+  },
+  {
+   "id": "X04",
+   "why": "different years",
+   "a": [
+    "2023-01-01",
+    "2023-12-31"
+   ],
+   "b": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "expect": {
+    "compatible": false,
+    "overlap_days": 0,
+    "reasons": [
+     "nonaligned_window"
+    ]
+   }
+  },
+  {
+   "id": "X05",
+   "why": "subject is six months",
+   "a": [
+    "2024-01-01",
+    "2024-06-30"
+   ],
+   "b": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "expect": {
+    "compatible": false,
+    "overlap_days": null,
+    "reasons": [
+     "subject_incompatible"
+    ]
+   }
+  },
+  {
+   "id": "X06",
+   "why": "peer is six months",
+   "a": [
+    "2024-01-01",
+    "2024-12-31"
+   ],
+   "b": [
+    "2024-01-01",
+    "2024-06-30"
+   ],
+   "expect": {
+    "compatible": false,
+    "overlap_days": null,
+    "reasons": [
+     "peer_incompatible"
+    ]
+   }
+  },
+  {
+   "id": "X07",
+   "why": "both partial",
+   "a": [
+    "2024-01-01",
+    "2024-06-30"
+   ],
+   "b": [
+    "2024-04-01",
+    "2024-12-31"
+   ],
+   "expect": {
+    "compatible": false,
+    "overlap_days": null,
+    "reasons": [
+     "subject_incompatible",
+     "peer_incompatible"
+    ]
+   }
+  },
+  {
+   "id": "X08",
+   "why": "52-week year against a calendar year",
+   "a": [
+    "2023-01-01",
+    "2023-12-30"
+   ],
+   "b": [
+    "2023-01-01",
+    "2023-12-31"
+   ],
+   "expect": {
+    "compatible": true,
+    "overlap_days": 364,
+    "reasons": []
+   }
+  },
+  {
+   "id": "X09",
+   "why": "boundary: 183 >= half of 365",
+   "a": [
+    "2023-01-01",
+    "2023-12-31"
+   ],
+   "b": [
+    "2023-07-02",
+    "2024-07-01"
+   ],
+   "expect": {
+    "compatible": true,
+    "overlap_days": 183,
+    "reasons": []
+   }
+  },
+  {
+   "id": "X10",
+   "why": "boundary: 182 < half of 365",
+   "a": [
+    "2023-01-01",
+    "2023-12-31"
+   ],
+   "b": [
+    "2023-07-03",
+    "2024-07-02"
+   ],
+   "expect": {
+    "compatible": false,
+    "overlap_days": 182,
+    "reasons": [
+     "nonaligned_window"
+    ]
+   }
+  }
+ ]
+}

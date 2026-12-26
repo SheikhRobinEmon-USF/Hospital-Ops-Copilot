@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from .kpis import KPI_BY_KEY, KPIS, format_usd, format_value, ordinal
+from .periods import classify_period, peer_period_check
 from .store import SOURCE_NAME, DataStore
 
 PEER_DIMENSIONS = {
@@ -69,6 +70,11 @@ def source_citation(row: pd.Series, fields: list[str] | None = None) -> dict:
     }
 
 
+def report_period(row: pd.Series) -> dict:
+    """Fiscal start, end, duration and comparability status of one report."""
+    return classify_period(_clean(row["fy_begin"]), _clean(row["fy_end"]))
+
+
 def profile(store: DataStore, ccn: str, year: int | None = None) -> dict:
     r = _row(store, ccn, year)
     kpis = {k.key: _clean(r[k.key]) for k in KPIS}
@@ -86,6 +92,7 @@ def profile(store: DataStore, ccn: str, year: int | None = None) -> dict:
         "beds": _clean(r["beds"]),
         "bed_band": r["bed_band"],
         "full_year_report": bool(r["full_year"]),
+        "period": report_period(r),
         "financials": {
             "net_patient_revenue": _clean(r["net_patient_revenue"]),
             "operating_expense": _clean(r["operating_expense"]),
@@ -189,6 +196,8 @@ def benchmark(store: DataStore, ccn: str, year: int | None = None, peer_dims: li
         "peer_group": {"definition": pg.describe(), "n_hospitals": pg.n, "requested": pg.requested_dims,
                        "relaxed_dimensions": pg.relaxed,
                        "note": "Peers are other hospitals with full-year reports in the same year."},
+        "period_check": peer_period_check(
+            report_period(r), [(_clean(b), _clean(e)) for b, e in zip(pg.frame["fy_begin"], pg.frame["fy_end"], strict=True)]),
         "kpis": rows,
         "source": source_citation(r, sorted({f for key in (kpis or [k.key for k in KPIS]) if key in KPI_BY_KEY
                                              for f in KPI_BY_KEY[key].fields})),
@@ -205,10 +214,12 @@ class Opportunity:
     impact_type: str
     formula: str
     assumptions: str
+    period_excluded: bool = False
 
     def to_dict(self) -> dict:
         d = asdict(self)
-        d["annual_impact_fmt"] = format_usd(self.annual_impact_usd) if self.annual_impact_usd is not None else "n/a"
+        d["annual_impact_fmt"] = (format_usd(self.annual_impact_usd) if self.annual_impact_usd is not None
+                                  else "not annualized" if self.period_excluded else "n/a")
         return d
 
 
@@ -225,16 +236,30 @@ def opportunities(store: DataStore, ccn: str, year: int | None = None, peer_dims
             return None
         return float(np.percentile(s, 100 - q if higher_better else q))
 
+    rp = report_period(r)
     period = float(r["period_days"]) if r["period_days"] == r["period_days"] else 365.0
-    annualize = 365.0 / period if period > 0 else 1.0
+    # Guardrail: dollar figures are annualized only for comparable periods (standard, or a documented adjustment).
+    annualize = 365.0 / period if rp["comparable"] else None
+    excluded_note = (f" Not annualized: this report covers {rp['period_days']} days, so no annual dollar figure is shown."
+                     if rp["period_days"] else " Not annualized: the report period is unknown.")
+
+    def annual(amount: float) -> float | None:
+        return None if annualize is None else amount * annualize
+
+    def opp(area: str, kpi: str, current: str, target_: str, amount: float | None, impact_type: str,
+            formula: str, assumptions: str) -> Opportunity:
+        excluded = annualize is None
+        return Opportunity(area, kpi, current, target_, None if excluded else amount, impact_type, formula,
+                           assumptions + (excluded_note if excluded else ""), excluded)
+
     out: list[Opportunity] = []
 
     v, t = _clean(r["opex_per_adj_discharge"]), tgt("opex_per_adj_discharge")
     adj = _clean(r["adj_discharges"])
     if v and t and adj and v > t:
-        out.append(Opportunity(
+        out.append(opp(
             "Unit cost", "opex_per_adj_discharge", format_value("opex_per_adj_discharge", v),
-            format_value("opex_per_adj_discharge", t), (v - t) * adj * annualize, "cost savings",
+            format_value("opex_per_adj_discharge", t), annual((v - t) * adj), "cost savings",
             "(current - target cost per adjusted discharge) x adjusted discharges",
             "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack."))
 
@@ -242,9 +267,9 @@ def opportunities(store: DataStore, ccn: str, year: int | None = None, peer_dims
     fte, sal = _clean(r["fte"]), _clean(r["salaries"])
     if v and t and fte and sal and v > t:
         excess_fte = fte * (1 - t / v)
-        out.append(Opportunity(
+        out.append(opp(
             "Staffing productivity", "fte_per_adj_occupied_bed", format_value("fte_per_adj_occupied_bed", v),
-            format_value("fte_per_adj_occupied_bed", t), excess_fte * (sal / fte) * annualize, "cost savings",
+            format_value("fte_per_adj_occupied_bed", t), annual(excess_fte * (sal / fte)), "cost savings",
             "FTEs above target x average salary per FTE (Total Salaries / FTEs)",
             f"About {excess_fte:,.0f} FTEs above target. Achieved over time through attrition and scheduling, "
             "not layoffs. Excludes benefits."))
@@ -252,9 +277,9 @@ def opportunities(store: DataStore, ccn: str, year: int | None = None, peer_dims
     v, t = _clean(r["contract_labor_ratio"]), tgt("contract_labor_ratio")
     if v is not None and t is not None and sal and v > t:
         excess = (v - t) * sal
-        out.append(Opportunity(
+        out.append(opp(
             "Contract labor", "contract_labor_ratio", format_value("contract_labor_ratio", v),
-            format_value("contract_labor_ratio", t), excess * contract_premium * annualize, "cost savings",
+            format_value("contract_labor_ratio", t), annual(excess * contract_premium), "cost savings",
             f"(current - target ratio) x salaries x {contract_premium:.0%} contract premium",
             f"Assumes converting excess contract labor to employed staff saves {contract_premium:.0%} of that spend."))
 
@@ -274,14 +299,16 @@ def opportunities(store: DataStore, ccn: str, year: int | None = None, peer_dims
         out.append(Opportunity(
             "Length of stay", "alos", format_value("alos", v), format_value("alos", t), None, "capacity",
             "(current - target ALOS) x discharges = bed days freed",
-            f"Frees about {freed_days * annualize:,.0f} bed days a year (about {freed_days / period:,.1f} beds of daily capacity). "
+            (f"Frees about {freed_days * annualize:,.0f} bed days a year" if annualize is not None
+             else f"Frees about {freed_days:,.0f} bed days over this {period:,.0f}-day report")
+            + f" (about {freed_days / period:,.1f} beds of daily capacity). "
             "Not case-mix adjusted; value depends on whether freed beds are refilled."))
 
     v, t = _clean(r["npr_per_adj_discharge"]), tgt("npr_per_adj_discharge", higher_better=True)
     if v and t and adj and v < t:
-        out.append(Opportunity(
+        out.append(opp(
             "Revenue yield", "npr_per_adj_discharge", format_value("npr_per_adj_discharge", v),
-            format_value("npr_per_adj_discharge", t), (t - v) * adj * annualize, "revenue upside",
+            format_value("npr_per_adj_discharge", t), annual((t - v) * adj), "revenue upside",
             "(target - current net revenue per adjusted discharge) x adjusted discharges",
             "Largely driven by payer mix and contracts. Treat as an upper bound."))
 
@@ -289,14 +316,23 @@ def opportunities(store: DataStore, ccn: str, year: int | None = None, peer_dims
     # Staffing and contract labor gaps are components of the unit-cost gap, so they are not added to it.
     by_area = {o["area"]: o["annual_impact_usd"] or 0 for o in items}
     labor = by_area.get("Staffing productivity", 0) + by_area.get("Contract labor", 0)
-    recurring = max(by_area.get("Unit cost", 0), labor)
+    recurring = max(by_area.get("Unit cost", 0), labor) if annualize is not None else None
+    if rp["status"] == "standard":
+        period_note = None
+    elif rp["comparable"]:
+        period_note = f"{rp['label']}: {rp['flags'][0]['message']} {rp['adjustment']}"
+    else:
+        period_note = (f"{rp['label']}. " + " ".join(f["message"] for f in rp["flags"])
+                       + " Annual dollar figures are withheld; the KPI gaps are still shown.")
     return {
         "hospital": {"ccn": r["ccn"], "name": r["name"], "year": int(r["year"])},
         "target": "peer median" if target == "median" else "peer top quartile",
         "peer_group": {"definition": pg.describe(), "n_hospitals": pg.n},
         "opportunities": items,
         "total_recurring_cost_savings_usd": recurring,
-        "total_recurring_cost_savings_fmt": format_usd(recurring),
+        "total_recurring_cost_savings_fmt": format_usd(recurring) if recurring is not None else "not annualized",
+        "period_check": rp,
+        "period_note": period_note,
         "total_note": "Recurring cost savings = the larger of the unit-cost gap and the labor gaps, because "
                       "labor gaps are part of unit cost. Cash release and revenue upside are reported separately.",
         "caveat": "Benchmarks show where to look, not what to cut. Validate each gap against case mix and "
@@ -316,14 +352,19 @@ def trend(store: DataStore, ccn: str, kpis: list[str] | None = None, peer_dims: 
     series = []
     for _, r in hist.iterrows():
         pg = peer_group(store, r, peer_dims)
-        point = {"year": int(r["year"]), "full_year_report": bool(r["full_year"])}
+        rp = report_period(r)
+        point = {"year": int(r["year"]), "full_year_report": bool(r["full_year"]), "period_status": rp["status"],
+                 "period_days": rp["period_days"]}
         for k in keys:
             point[k] = _clean(r[k])
             med = pg.frame[k].median()
             point[f"{k}_peer_median"] = _clean(med)
         series.append(point)
     changes = {}
-    first, last = series[0], series[-1]
+    # Guardrail: the first-to-last change uses comparable reports only (standard or adjusted periods).
+    comparable = [p for p in series if p["period_status"] != "incompatible"]
+    excluded_years = [p["year"] for p in series if p["period_status"] == "incompatible"]
+    first, last = (comparable[0], comparable[-1]) if comparable else (series[0], series[0])
     for k in keys:
         a, b = first.get(k), last.get(k)
         if a is not None and b is not None and first["year"] != last["year"]:
@@ -336,7 +377,9 @@ def trend(store: DataStore, ccn: str, kpis: list[str] | None = None, peer_dims: 
             }
     r0 = hist.iloc[-1]
     return {"hospital": {"ccn": r0["ccn"], "name": r0["name"]}, "kpis": keys, "series": series,
-            "change": changes, "source": source_citation(r0, sorted({f for k in keys for f in KPI_BY_KEY[k].fields}))}
+            "change": changes, "period_excluded_years": excluded_years,
+            "period_note": (f"Change excludes {', '.join(map(str, excluded_years))}: the report period is not "
+                            "comparable (not a full year or not readable)." if excluded_years else None), "source": source_citation(r0, sorted({f for k in keys for f in KPI_BY_KEY[k].fields}))}
 
 
 def scenario(store: DataStore, ccn: str, year: int | None = None, volume_change_pct: float = 0.0,
@@ -506,8 +549,10 @@ def capacity_plan(store: DataStore, ccn: str, year: int | None = None, demand_gr
                      "It is a reported figure, not a verified count of staffed beds.")
     else:
         notes.append("Capacity is a planning input you supplied, not a reported figure.")
-    if not bool(r["full_year"]):
-        notes.append(f"This report covers {period} days, not a full year; all volumes are for that period.")
+    rp = report_period(r)
+    if rp["status"] != "standard":
+        notes.append(f"{rp['label']}: this report covers {period} days, not 12 calendar months; "
+                     "all volumes and capacity are for that period.")
     if out["financial"]:
         notes.append("Only the feasible volume is priced. Revenue changes by the feasible discharge change x the "
                      "inpatient share of charges; operating expense moves with volume at the variable cost share (the "
@@ -515,7 +560,7 @@ def capacity_plan(store: DataStore, ccn: str, year: int | None = None, demand_gr
     return {
         "hospital": {"ccn": r["ccn"], "name": r["name"], "year": int(r["year"])},
         "period": {"fiscal_period": f"{_clean(r['fy_begin'])} to {_clean(r['fy_end'])}", "period_days": period,
-                   "full_year": bool(r["full_year"])},
+                   "full_year": bool(r["full_year"]), "status": rp["status"], "flags": rp["flags"]},
         "inputs": {"demand_growth_pct": demand_growth_pct, "alos_days": out["stay_days"],
                    "alos_basis": "report" if alos_days is None else "assumption",
                    "available_bed_days": cap, "capacity_basis": basis, "variable_cost_share": variable_cost_share},
@@ -559,6 +604,40 @@ def rank(store: DataStore, kpi: str, year: int | None = None, state: str | None 
             "filters": {"state": state, "facility_type": facility_type, "min_beds": min_beds},
             "hospitals_considered": int(n), "results": rows,
             "source": {"dataset": SOURCE_NAME, "year": year, "fields": list(k.fields)}}
+
+
+def period_report(store: DataStore, year: int | None = None, peer_dims: list[str] | None = None) -> dict:
+    """Corpus KPI: share of benchmark comparisons (each report vs its default peers) that pass the period check."""
+    year = int(year or store.latest_year)
+    frame = store.df[store.df["year"] == year]
+    if frame.empty:
+        raise NotFoundError(f"No cost reports for {year}. Available years: {store.years}")
+    status = {"standard": 0, "adjusted": 0, "incompatible": 0}
+    flags: dict[str, int] = {}
+    comparisons = passed = 0
+    reasons: dict[str, int] = {}
+    for _, r in frame.iterrows():
+        rp = report_period(r)
+        status[rp["status"]] += 1
+        for f in rp["flags"]:
+            flags[f["code"]] = flags.get(f["code"], 0) + 1
+        pg = peer_group(store, r, peer_dims)
+        chk = peer_period_check(rp, [(_clean(b), _clean(e)) for b, e in
+                                     zip(pg.frame["fy_begin"], pg.frame["fy_end"], strict=True)])
+        comparisons += chk["comparisons"]
+        passed += chk["passed"]
+        for k, v in chk["failed_by_reason"].items():
+            reasons[k] = reasons.get(k, 0) + v
+    n = len(frame)
+    return {
+        "year": year, "reports": n, "by_status": status, "flags": dict(sorted(flags.items())),
+        "nonstandard_pct": round((n - status["standard"]) / n * 100, 2),
+        "benchmark_comparisons": comparisons, "passed": passed,
+        "pass_rate_pct": round(passed / comparisons * 100, 2) if comparisons else None,
+        "failed_by_reason": reasons,
+        "definition": "Each report is compared with every hospital in its default peer group; a comparison passes "
+                      "when both periods are comparable and their windows overlap for at least half the shorter one.",
+    }
 
 
 def insights(store: DataStore, ccn: str, year: int | None = None, peer_dims: list[str] | None = None) -> dict:

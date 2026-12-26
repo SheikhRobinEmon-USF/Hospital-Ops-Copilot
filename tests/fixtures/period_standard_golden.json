@@ -1,0 +1,2829 @@
+{
+ "note": "Outputs recorded before the fiscal-period guardrail for reports covering exactly 12 calendar months. tests/test_periods.py checks the guardrail leaves them unchanged.",
+ "cases": [
+  {
+   "ccn": "220029",
+   "year": 2023,
+   "opportunities": {
+    "Revenue yield": 112641485.45217966,
+    "Contract labor": 794075.8175486256,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Revenue yield": "Largely driven by payer mix and contracts. Treat as an upper bound.",
+    "Contract labor": "Assumes converting excess contract labor to employed staff saves 25% of that spend.",
+    "Length of stay": "Frees about 3,052 bed days a year (about 8.4 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 794075.8175486256,
+   "benchmark": {
+    "operating_margin": [
+     -0.12435341313154874,
+     -0.01627925351627038,
+     23.3
+    ],
+    "total_margin": [
+     -0.0895264555283399,
+     0.042191817269431,
+     11.5
+    ],
+    "opex_per_adj_discharge": [
+     8615.220345036354,
+     13717.624351528648,
+     9.9
+    ],
+    "npr_per_adj_discharge": [
+     7662.377544655862,
+     13662.277057997278,
+     4.5
+    ],
+    "labor_cost_share": [
+     0.38386147427897693,
+     0.4042664884679231,
+     39.8
+    ],
+    "contract_labor_ratio": [
+     0.11156214143409152,
+     0.05738215694598946,
+     76.9
+    ],
+    "fte_per_adj_occupied_bed": [
+     2.768472265452183,
+     4.100977619216649,
+     7.3
+    ],
+    "occupancy_rate": [
+     0.554439370877727,
+     0.5794414357013911,
+     45.3
+    ],
+    "alos": [
+     4.34858734580183,
+     3.7412815832452684,
+     78.9
+    ],
+    "cost_to_charge_ratio": [
+     0.49335,
+     0.206238,
+     94.1
+    ],
+    "contractual_allowance_pct": [
+     0.5353087927765542,
+     0.7615325668347672,
+     6.3
+    ],
+    "uncompensated_care_pct": [
+     0.01726955916531989,
+     0.02496425820472347,
+     30.9
+    ],
+    "medicare_day_share": [
+     0.36947194018437485,
+     0.24939837561415823,
+     88.7
+    ],
+    "medicaid_day_share": [
+     0.07281532775394027,
+     0.051765333028719385,
+     64.7
+    ],
+    "outpatient_revenue_share": [
+     0.7322878437460234,
+     0.5640226039286709,
+     93.6
+    ],
+    "days_cash_on_hand": [
+     47.592383687671564,
+     8.547559078422209,
+     76.8
+    ],
+    "current_ratio": [
+     1.0266119176054036,
+     1.7691305867491969,
+     21.0
+    ],
+    "days_in_ar": [
+     49.761746451789975,
+     50.00198879184658,
+     49.0
+    ],
+    "debt_to_assets": [
+     0.7223158382139175,
+     0.42513517420387514,
+     73.1
+    ]
+   },
+   "peers": 1264,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.08183153314854003,
+     "to": -0.2735901913977299,
+     "change": -0.19175865824918986,
+     "change_fmt": "-19.2 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 8336.851863662401,
+     "to": 9860.349485112702,
+     "change": 1523.4976214503004,
+     "change_fmt": "+18.3%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 7706.238548435541,
+     "to": 7742.168204272398,
+     "change": 35.92965583685691,
+     "change_fmt": "+0.5%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.5340264187866928,
+     "to": 0.5343521421107628,
+     "change": 0.00032572332406999305,
+     "change_fmt": "+0.0 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.57864932885906,
+     "to": 4.291859001258917,
+     "change": -0.28679032760014334,
+     "change_fmt": "-6.3%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 2.8018551497412463,
+     "to": 2.6229054017930467,
+     "change": -0.17894974794819962,
+     "change_fmt": "-6.4%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "403301",
+   "year": 2022,
+   "opportunities": {
+    "Revenue yield": 123959473.18041445,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Revenue yield": "Largely driven by payer mix and contracts. Treat as an upper bound.",
+    "Length of stay": "Frees about 15,301 bed days a year (about 41.9 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 0,
+   "benchmark": {
+    "operating_margin": [
+     -1.1036383119556878,
+     -0.003252338873486207,
+     0.0
+    ],
+    "total_margin": [
+     -1.1036383119556878,
+     0.05864672240288106,
+     0.0
+    ],
+    "opex_per_adj_discharge": [
+     19654.630689910842,
+     42487.5418004776,
+     8.3
+    ],
+    "npr_per_adj_discharge": [
+     9343.160646108663,
+     42675.69498741546,
+     0.0
+    ],
+    "labor_cost_share": [
+     0.14501956578247907,
+     0.4387390570085452,
+     0.0
+    ],
+    "contract_labor_ratio": [
+     null,
+     null,
+     null
+    ],
+    "fte_per_adj_occupied_bed": [
+     null,
+     7.312483351935358,
+     null
+    ],
+    "occupancy_rate": [
+     0.5643390132531463,
+     0.5433888669521814,
+     54.2
+    ],
+    "alos": [
+     7.440822320117475,
+     2.9472717040925547,
+     95.8
+    ],
+    "cost_to_charge_ratio": [
+     2.0892622239357355,
+     0.30857777512834167,
+     100.0
+    ],
+    "contractual_allowance_pct": [
+     null,
+     0.6375944864042766,
+     null
+    ],
+    "uncompensated_care_pct": [
+     null,
+     0.008954895232776164,
+     null
+    ],
+    "medicare_day_share": [
+     null,
+     0.0020109830613349836,
+     null
+    ],
+    "medicaid_day_share": [
+     0.7359481068034395,
+     0.1293887287977344,
+     95.8
+    ],
+    "outpatient_revenue_share": [
+     0.08440011464906597,
+     0.49359023122173806,
+     0.0
+    ],
+    "days_cash_on_hand": [
+     null,
+     39.33823794619555,
+     null
+    ],
+    "current_ratio": [
+     null,
+     2.5200476310249735,
+     null
+    ],
+    "days_in_ar": [
+     null,
+     59.37987494667172,
+     null
+    ],
+    "debt_to_assets": [
+     null,
+     0.25696413717521327,
+     null
+    ]
+   },
+   "peers": 24,
+   "trend_change": {},
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "330332",
+   "year": 2023,
+   "opportunities": {
+    "Revenue yield": 14036582.490093911,
+    "Staffing productivity": 9199056.42702523,
+    "Unit cost": 8904625.676889881,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Revenue yield": "Largely driven by payer mix and contracts. Treat as an upper bound.",
+    "Staffing productivity": "About 91 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Length of stay": "Frees about 4,365 bed days a year (about 12.0 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 9199056.42702523,
+   "benchmark": {
+    "operating_margin": [
+     -0.1483330687833439,
+     -0.01627925351627038,
+     19.4
+    ],
+    "total_margin": [
+     -0.12189452717640423,
+     0.042191817269431,
+     7.8
+    ],
+    "opex_per_adj_discharge": [
+     14413.714866422091,
+     13709.280124758383,
+     55.0
+    ],
+    "npr_per_adj_discharge": [
+     12551.85908883856,
+     13662.277057997278,
+     39.5
+    ],
+    "labor_cost_share": [
+     0.4842501347875765,
+     0.40417601917500523,
+     76.0
+    ],
+    "contract_labor_ratio": [
+     0.044782553170907576,
+     0.05748550613030084,
+     39.6
+    ],
+    "fte_per_adj_occupied_bed": [
+     4.631663666354244,
+     4.098474036133079,
+     63.5
+    ],
+    "occupancy_rate": [
+     0.4409706457925636,
+     0.5794414357013911,
+     25.3
+    ],
+    "alos": [
+     4.427381326626847,
+     3.7412815832452684,
+     81.4
+    ],
+    "cost_to_charge_ratio": [
+     0.201748,
+     0.2063855,
+     48.2
+    ],
+    "contractual_allowance_pct": [
+     0.8060167615633362,
+     0.7612634425253901,
+     68.2
+    ],
+    "uncompensated_care_pct": [
+     0.02395506765247156,
+     0.02496425820472347,
+     47.8
+    ],
+    "medicare_day_share": [
+     0.45907529890613075,
+     0.24939837561415823,
+     97.5
+    ],
+    "medicaid_day_share": [
+     0.023181124395828034,
+     0.05176696732219429,
+     21.7
+    ],
+    "outpatient_revenue_share": [
+     0.49670946437472197,
+     0.5644369800311665,
+     31.5
+    ],
+    "days_cash_on_hand": [
+     null,
+     8.658131853654087,
+     null
+    ],
+    "current_ratio": [
+     0.4143278859870902,
+     1.7691305867491969,
+     5.8
+    ],
+    "days_in_ar": [
+     41.25369530956808,
+     50.00198879184658,
+     24.4
+    ],
+    "debt_to_assets": [
+     1.3037103210053005,
+     0.42513517420387514,
+     93.0
+    ]
+   },
+   "peers": 1264,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.005067850513339376,
+     "to": -0.13181526185291753,
+     "change": -0.12674741133957815,
+     "change_fmt": "-12.7 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 13706.921659868438,
+     "to": 15043.742563124966,
+     "change": 1336.8209032565283,
+     "change_fmt": "+9.8%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 13637.807291186973,
+     "to": 13291.694387029693,
+     "change": -346.11290415728035,
+     "change_fmt": "-2.5%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.38205870841487277,
+     "to": 0.7906725098739382,
+     "change": 0.40861380145906545,
+     "change_fmt": "+40.9 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.290436005625879,
+     "to": 4.359785202863962,
+     "change": 0.06934919723808264,
+     "change_fmt": "+1.6%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.43461786139961,
+     "to": 4.770190853330918,
+     "change": 0.33557299193130863,
+     "change_fmt": "+7.6%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "332008",
+   "year": 2023,
+   "opportunities": {
+    "Unit cost": 122617181.64044,
+    "Staffing productivity": 7134888.309590544,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Staffing productivity": "About 65 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Length of stay": "Frees about 33,355 bed days a year (about 91.4 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 122617181.64044,
+   "benchmark": {
+    "operating_margin": [
+     -0.22788514817466068,
+     -0.1294479058101095,
+     26.5
+    ],
+    "total_margin": [
+     -0.07763321710231713,
+     -0.05761228608477771,
+     44.1
+    ],
+    "opex_per_adj_discharge": [
+     349008.92755332007,
+     87424.57293866918,
+     97.2
+    ],
+    "npr_per_adj_discharge": [
+     284235.80826932134,
+     76486.49331550658,
+     97.1
+    ],
+    "labor_cost_share": [
+     0.3695522166176253,
+     0.45080019761155005,
+     5.4
+    ],
+    "contract_labor_ratio": [
+     null,
+     0.09665847186630568,
+     null
+    ],
+    "fte_per_adj_occupied_bed": [
+     4.149613264457764,
+     3.6678925094294454,
+     77.1
+    ],
+    "occupancy_rate": [
+     0.6653481227741076,
+     0.5691256830601092,
+     67.6
+    ],
+    "alos": [
+     104.36460554371003,
+     33.05065217801067,
+     91.7
+    ],
+    "cost_to_charge_ratio": [
+     1.0000000059963663,
+     0.22973620586638102,
+     100.0
+    ],
+    "contractual_allowance_pct": [
+     0.5947398803739183,
+     0.8009645190646124,
+     26.5
+    ],
+    "uncompensated_care_pct": [
+     null,
+     null,
+     null
+    ],
+    "medicare_day_share": [
+     0.060534864240913644,
+     0.28564538804605166,
+     13.9
+    ],
+    "medicaid_day_share": [
+     0.5147200032688418,
+     0.09147443393217816,
+     81.5
+    ],
+    "outpatient_revenue_share": [
+     0.002196420977673214,
+     0.009149044872693001,
+     17.1
+    ],
+    "days_cash_on_hand": [
+     1.2103297924306395,
+     0.16077550892833353,
+     65.0
+    ],
+    "current_ratio": [
+     null,
+     1.2130302750984963,
+     null
+    ],
+    "days_in_ar": [
+     null,
+     87.57426027619968,
+     null
+    ],
+    "debt_to_assets": [
+     null,
+     0.9646209981194548,
+     null
+    ]
+   },
+   "peers": 37,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.27380129288323496,
+     "to": -0.948145669829806,
+     "change": -0.674344376946571,
+     "change_fmt": "-67.4 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 278159.7148789727,
+     "to": 385638.0054032175,
+     "change": 107478.29052424483,
+     "change_fmt": "+38.6%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 218369.78532920254,
+     "to": 197951.31923420678,
+     "change": -20418.46609499576,
+     "change_fmt": "-9.4%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.6215361548422272,
+     "to": 0.6337763238601513,
+     "change": 0.012240169017924019,
+     "change_fmt": "+1.2 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 77.2864406779661,
+     "to": 104.02013422818791,
+     "change": 26.733693550221815,
+     "change_fmt": "+34.6%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.070216021661023,
+     "to": 4.52345257029407,
+     "change": 0.45323654863304785,
+     "change_fmt": "+11.1%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "050348",
+   "year": 2022,
+   "opportunities": {
+    "Unit cost": 1270858834.6090624,
+    "Staffing productivity": 343846236.078411,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Staffing productivity": "About 3,316 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Length of stay": "Frees about 12,001 bed days a year (about 32.9 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 1270858834.6090624,
+   "benchmark": {
+    "operating_margin": [
+     -0.02549784056662586,
+     -0.048217252966291715,
+     56.9
+    ],
+    "total_margin": [
+     0.06154536126045623,
+     0.0032851206998276636,
+     71.2
+    ],
+    "opex_per_adj_discharge": [
+     48958.45855863177,
+     16963.089449026374,
+     98.5
+    ],
+    "npr_per_adj_discharge": [
+     47741.16202095598,
+     16592.593822961902,
+     98.0
+    ],
+    "labor_cost_share": [
+     0.40278448755458546,
+     0.39139602190394407,
+     55.0
+    ],
+    "contract_labor_ratio": [
+     0.06829941570914544,
+     0.09468081443664578,
+     34.1
+    ],
+    "fte_per_adj_occupied_bed": [
+     9.309949271626035,
+     4.3819186408869815,
+     97.8
+    ],
+    "occupancy_rate": [
+     0.957353146041328,
+     0.6761590290482352,
+     97.8
+    ],
+    "alos": [
+     4.651130262148626,
+     4.109623593325573,
+     77.7
+    ],
+    "cost_to_charge_ratio": [
+     0.294218,
+     0.211061,
+     81.1
+    ],
+    "contractual_allowance_pct": [
+     0.6653696717971485,
+     0.7568227494012368,
+     17.6
+    ],
+    "uncompensated_care_pct": [
+     0.023248168514948965,
+     0.022827939577358673,
+     51.0
+    ],
+    "medicare_day_share": [
+     0.19275341166167992,
+     0.24137811434186948,
+     29.3
+    ],
+    "medicaid_day_share": [
+     null,
+     0.06588649219347821,
+     null
+    ],
+    "outpatient_revenue_share": [
+     0.4420203516983696,
+     0.4705278571747813,
+     40.0
+    ],
+    "days_cash_on_hand": [
+     163.61433165493358,
+     9.334361933157078,
+     90.4
+    ],
+    "current_ratio": [
+     2.6065401995407886,
+     2.2699171149426576,
+     57.8
+    ],
+    "days_in_ar": [
+     40.086276136995394,
+     50.24289243898431,
+     19.2
+    ],
+    "debt_to_assets": [
+     1.228276087104896,
+     0.40104229822842785,
+     94.1
+    ]
+   },
+   "peers": 403,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.06189553256532028,
+     "to": -0.06129548407760649,
+     "change": 0.0006000484877137918,
+     "change_fmt": "+0.1 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 42963.70352411618,
+     "to": 48126.41444848871,
+     "change": 5162.710924372528,
+     "change_fmt": "+12.0%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 40459.44465019525,
+     "to": 45346.85690320859,
+     "change": 4887.412253013339,
+     "change_fmt": "+12.1%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.8934354593214514,
+     "to": 0.9085987771340079,
+     "change": 0.015163317812556532,
+     "change_fmt": "+1.5 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.016732153105823,
+     "to": 4.513977781462444,
+     "change": 0.49724562835662045,
+     "change_fmt": "+12.4%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 9.008426928483045,
+     "to": 8.439807204771917,
+     "change": -0.5686197237111283,
+     "change_fmt": "-6.3%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "450032",
+   "year": 2021,
+   "opportunities": {
+    "Revenue yield": 182071942.24668238,
+    "Contract labor": 865328.147554699
+   },
+   "opportunity_assumptions": {
+    "Revenue yield": "Largely driven by payer mix and contracts. Treat as an upper bound.",
+    "Contract labor": "Assumes converting excess contract labor to employed staff saves 25% of that spend."
+   },
+   "total_recurring": 865328.147554699,
+   "benchmark": {
+    "operating_margin": [
+     -0.055999668543210174,
+     -0.02038571133988104,
+     39.0
+    ],
+    "total_margin": [
+     0.051639348365385834,
+     0.05224380783607478,
+     48.9
+    ],
+    "opex_per_adj_discharge": [
+     12772.688282093939,
+     16552.01598097725,
+     21.4
+    ],
+    "npr_per_adj_discharge": [
+     12095.35254846654,
+     16613.216278391603,
+     13.2
+    ],
+    "labor_cost_share": [
+     0.3588724767002867,
+     0.3934325304999647,
+     33.5
+    ],
+    "contract_labor_ratio": [
+     0.09789445782577129,
+     0.07429078887290286,
+     64.9
+    ],
+    "fte_per_adj_occupied_bed": [
+     3.6722325010196863,
+     4.525280910525823,
+     26.9
+    ],
+    "occupancy_rate": [
+     0.7032797135224237,
+     0.6707156856612664,
+     58.0
+    ],
+    "alos": [
+     3.8237221089066074,
+     4.1356622420258375,
+     31.6
+    ],
+    "cost_to_charge_ratio": [
+     0.135861,
+     0.20646799999999998,
+     18.9
+    ],
+    "contractual_allowance_pct": [
+     0.8390846720774573,
+     0.7597205385787593,
+     80.6
+    ],
+    "uncompensated_care_pct": [
+     0.09573178481695391,
+     0.023351864547542393,
+     93.8
+    ],
+    "medicare_day_share": [
+     0.22677493179555475,
+     0.24487509674558028,
+     43.7
+    ],
+    "medicaid_day_share": [
+     0.0317425427651569,
+     0.06876921976685976,
+     18.5
+    ],
+    "outpatient_revenue_share": [
+     0.5985404649145524,
+     0.4571812111304395,
+     90.5
+    ],
+    "days_cash_on_hand": [
+     11.761671761739054,
+     13.986142234622376,
+     48.8
+    ],
+    "current_ratio": [
+     2.4631558235825315,
+     1.9232976748840924,
+     64.6
+    ],
+    "days_in_ar": [
+     37.58214033072765,
+     50.02114663142747,
+     14.5
+    ],
+    "debt_to_assets": [
+     0.2235923159608787,
+     0.40750105962377325,
+     20.1
+    ]
+   },
+   "peers": 412,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.055999668543210174,
+     "to": 0.025519938682039597,
+     "change": 0.08151960722524977,
+     "change_fmt": "+8.2 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 12772.688282093939,
+     "to": 12621.760418687938,
+     "change": -150.92786340600105,
+     "change_fmt": "-1.2%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 12095.35254846654,
+     "to": 12952.302381248637,
+     "change": 856.9498327820966,
+     "change_fmt": "+7.1%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.7032797135224237,
+     "to": 0.6624781130909465,
+     "change": -0.04080160043147718,
+     "change_fmt": "-4.1 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 3.8237221089066074,
+     "to": 3.476193049775712,
+     "change": -0.3475290591308955,
+     "change_fmt": "-9.1%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 3.6722325010196863,
+     "to": 3.7349338352963133,
+     "change": 0.06270133427662694,
+     "change_fmt": "+1.7%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "330023",
+   "year": 2021,
+   "opportunities": {
+    "Unit cost": 131439137.41830559,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Length of stay": "Frees about 1,945 bed days a year (about 5.3 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 131439137.41830559,
+   "benchmark": {
+    "operating_margin": [
+     -0.049804604174735034,
+     -0.02038571133988104,
+     41.2
+    ],
+    "total_margin": [
+     0.025053011834129217,
+     0.05224380783607478,
+     38.9
+    ],
+    "opex_per_adj_discharge": [
+     20113.828372454645,
+     16485.578204680864,
+     67.6
+    ],
+    "npr_per_adj_discharge": [
+     19159.59245412758,
+     16608.941141652416,
+     67.0
+    ],
+    "labor_cost_share": [
+     0.30827753744249425,
+     0.3934325304999647,
+     12.9
+    ],
+    "contract_labor_ratio": [
+     0.04725976398213017,
+     0.07498537482438535,
+     33.8
+    ],
+    "fte_per_adj_occupied_bed": [
+     3.8046083858172812,
+     4.525280910525823,
+     30.8
+    ],
+    "occupancy_rate": [
+     0.7383849302033387,
+     0.6707156856612664,
+     70.9
+    ],
+    "alos": [
+     4.235334640453606,
+     4.1322760481212475,
+     55.8
+    ],
+    "cost_to_charge_ratio": [
+     0.322874,
+     0.206077,
+     86.9
+    ],
+    "contractual_allowance_pct": [
+     0.6275636389817016,
+     0.7607374661364298,
+     10.8
+    ],
+    "uncompensated_care_pct": [
+     0.012118498563672305,
+     0.023693705880738138,
+     18.2
+    ],
+    "medicare_day_share": [
+     0.40647576646767175,
+     0.24464425005880883,
+     96.1
+    ],
+    "medicaid_day_share": [
+     0.04666599210765962,
+     0.06876921976685976,
+     32.1
+    ],
+    "outpatient_revenue_share": [
+     0.4790843103439039,
+     0.4571812111304395,
+     58.3
+    ],
+    "days_cash_on_hand": [
+     2.692554465921181,
+     13.986142234622376,
+     38.8
+    ],
+    "current_ratio": [
+     0.840489539744075,
+     1.9340161543594079,
+     13.7
+    ],
+    "days_in_ar": [
+     39.83300785839974,
+     50.02114663142747,
+     20.4
+    ],
+    "debt_to_assets": [
+     0.6133734576291421,
+     0.40618245720529167,
+     71.3
+    ]
+   },
+   "peers": 412,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.049804604174735034,
+     "to": 0.04318809756684251,
+     "change": 0.09299270174157755,
+     "change_fmt": "+9.3 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 20113.828372454645,
+     "to": 20908.58911087526,
+     "change": 794.760738420613,
+     "change_fmt": "+4.0%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 19159.59245412758,
+     "to": 21852.35055887688,
+     "change": 2692.7581047492968,
+     "change_fmt": "+14.1%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.7383849302033387,
+     "to": 0.8469874690368644,
+     "change": 0.10860253883352566,
+     "change_fmt": "+10.9 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.235334640453606,
+     "to": 4.747626339969372,
+     "change": 0.5122916995157665,
+     "change_fmt": "+12.1%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 3.8046083858172812,
+     "to": 4.0802271802894445,
+     "change": 0.2756187944721633,
+     "change_fmt": "+7.2%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "490093",
+   "year": 2024,
+   "opportunities": {
+    "Revenue cycle": 4871416.043401858,
+    "Contract labor": 213689.84445814023,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Revenue cycle": "A one-time working capital improvement, not recurring profit.",
+    "Contract labor": "Assumes converting excess contract labor to employed staff saves 25% of that spend.",
+    "Length of stay": "Frees about 481 bed days a year (about 1.3 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 213689.84445814023,
+   "benchmark": {
+    "operating_margin": [
+     0.10061404310203369,
+     -0.0007396808421516978,
+     77.4
+    ],
+    "total_margin": [
+     0.14286647089222515,
+     0.05599362151251613,
+     75.2
+    ],
+    "opex_per_adj_discharge": [
+     13786.268531218986,
+     14077.85592635276,
+     47.8
+    ],
+    "npr_per_adj_discharge": [
+     15328.53434666538,
+     14405.294185341854,
+     58.4
+    ],
+    "labor_cost_share": [
+     0.36913680236264945,
+     0.4098290987404245,
+     31.4
+    ],
+    "contract_labor_ratio": [
+     0.04590735788077096,
+     0.03706551946562265,
+     58.4
+    ],
+    "fte_per_adj_occupied_bed": [
+     3.727698838775683,
+     4.149349212737918,
+     37.0
+    ],
+    "occupancy_rate": [
+     0.548728094968909,
+     0.6003964427300975,
+     40.0
+    ],
+    "alos": [
+     3.767270375161708,
+     3.704832304765893,
+     53.7
+    ],
+    "cost_to_charge_ratio": [
+     0.189368,
+     0.204173,
+     43.6
+    ],
+    "contractual_allowance_pct": [
+     0.7310910814270469,
+     0.7608583647697363,
+     37.9
+    ],
+    "uncompensated_care_pct": [
+     0.04144003647771571,
+     0.027957486718873433,
+     68.1
+    ],
+    "medicare_day_share": [
+     0.2675490909090909,
+     0.23700812292975246,
+     63.0
+    ],
+    "medicaid_day_share": [
+     0.024843636363636363,
+     0.048994519777630405,
+     25.7
+    ],
+    "outpatient_revenue_share": [
+     0.6828039367894528,
+     0.5642934445109489,
+     84.4
+    ],
+    "days_cash_on_hand": [
+     20.265872533635296,
+     9.058300316449547,
+     60.8
+    ],
+    "current_ratio": [
+     2.948821866163996,
+     1.8195631506134626,
+     72.7
+    ],
+    "days_in_ar": [
+     52.509371137772916,
+     47.73645316360671,
+     64.6
+    ],
+    "debt_to_assets": [
+     0.21680533751962322,
+     0.4489886544799422,
+     25.9
+    ]
+   },
+   "peers": 1235,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.1553402872557076,
+     "to": 0.10061404310203369,
+     "change": -0.0547262441536739,
+     "change_fmt": "-5.5 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 11868.586120230528,
+     "to": 13786.268531218986,
+     "change": 1917.6824109884583,
+     "change_fmt": "+16.2%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 14051.322610935935,
+     "to": 15328.53434666538,
+     "change": 1277.2117357294446,
+     "change_fmt": "+9.1%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.6424374114312706,
+     "to": 0.548728094968909,
+     "change": -0.09370931646236169,
+     "change_fmt": "-9.4 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.8482817624411805,
+     "to": 3.767270375161708,
+     "change": -1.0810113872794727,
+     "change_fmt": "-22.3%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 3.312759667955475,
+     "to": 3.727698838775683,
+     "change": 0.4149391708202077,
+     "change_fmt": "+12.5%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "360351",
+   "year": 2023,
+   "opportunities": {
+    "Unit cost": 79560125.55090447,
+    "Staffing productivity": 38602837.46768392,
+    "Revenue cycle": 957199.3170470698
+   },
+   "opportunity_assumptions": {
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Staffing productivity": "About 535 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Revenue cycle": "A one-time working capital improvement, not recurring profit."
+   },
+   "total_recurring": 79560125.55090447,
+   "benchmark": {
+    "operating_margin": [
+     0.014386112146809195,
+     -0.03158606755586599,
+     60.3
+    ],
+    "total_margin": [
+     0.036599356692412266,
+     0.033161652018961145,
+     51.2
+    ],
+    "opex_per_adj_discharge": [
+     19208.471429329205,
+     11601.043957532474,
+     85.9
+    ],
+    "npr_per_adj_discharge": [
+     19488.840068161,
+     11101.936898962453,
+     88.0
+    ],
+    "labor_cost_share": [
+     0.34040229720293325,
+     0.4237577894884779,
+     21.5
+    ],
+    "contract_labor_ratio": [
+     0.047348411835077646,
+     0.049566607837226856,
+     48.4
+    ],
+    "fte_per_adj_occupied_bed": [
+     12.10656498095574,
+     4.296959247673555,
+     96.3
+    ],
+    "occupancy_rate": [
+     0.23501276990944972,
+     0.3351157225465978,
+     32.5
+    ],
+    "alos": [
+     2.3906471421823334,
+     2.977272727272727,
+     20.6
+    ],
+    "cost_to_charge_ratio": [
+     0.20652,
+     0.253773,
+     33.6
+    ],
+    "contractual_allowance_pct": [
+     0.7674955148477538,
+     0.7122017369966375,
+     69.2
+    ],
+    "uncompensated_care_pct": [
+     0.005106150612775806,
+     0.026404262669228518,
+     5.9
+    ],
+    "medicare_day_share": [
+     0.303299743133768,
+     0.290345264046129,
+     56.3
+    ],
+    "medicaid_day_share": [
+     0.00019758940920766647,
+     0.05307152642544692,
+     0.0
+    ],
+    "outpatient_revenue_share": [
+     0.7975754330919279,
+     0.7499364612183554,
+     67.0
+    ],
+    "days_cash_on_hand": [
+     40.76658789010494,
+     11.420476640261427,
+     70.8
+    ],
+    "current_ratio": [
+     1.5010339017256584,
+     1.7982167542733007,
+     40.4
+    ],
+    "days_in_ar": [
+     50.169416994179436,
+     48.455255979728214,
+     54.5
+    ],
+    "debt_to_assets": [
+     0.6732234437375725,
+     0.4287149272360829,
+     67.8
+    ]
+   },
+   "peers": 950,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.004549380841814898,
+     "to": -0.012841582125398805,
+     "change": -0.0173909629672137,
+     "change_fmt": "-1.7 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 17283.38657484172,
+     "to": 20139.005451322384,
+     "change": 2855.6188764806648,
+     "change_fmt": "+16.5%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 17362.37462934889,
+     "to": 19883.667699603782,
+     "change": 2521.293070254891,
+     "change_fmt": "+14.5%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.2642210355235663,
+     "to": 0.19949986107252016,
+     "change": -0.06472117445104614,
+     "change_fmt": "-6.5 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 2.1643210346139217,
+     "to": 2.5873873873873876,
+     "change": 0.42306635277346594,
+     "change_fmt": "+19.5%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 14.404725768307681,
+     "to": 11.505492185209457,
+     "change": -2.8992335830982245,
+     "change_fmt": "-20.1%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "050778",
+   "year": 2021,
+   "opportunities": {
+    "Unit cost": 330550526.1452812,
+    "Staffing productivity": 60956861.52615886,
+    "Revenue cycle": 34678587.721040145
+   },
+   "opportunity_assumptions": {
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Staffing productivity": "About 684 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Revenue cycle": "A one-time working capital improvement, not recurring profit."
+   },
+   "total_recurring": 330550526.1452812,
+   "benchmark": {
+    "operating_margin": [
+     -0.42980591146181396,
+     -0.02038571133988104,
+     2.0
+    ],
+    "total_margin": [
+     0.02004925721721455,
+     0.05224380783607478,
+     36.2
+    ],
+    "opex_per_adj_discharge": [
+     39447.94905012242,
+     16485.578204680864,
+     97.8
+    ],
+    "npr_per_adj_discharge": [
+     27589.723006384396,
+     16608.941141652416,
+     91.4
+    ],
+    "labor_cost_share": [
+     0.35147928856899696,
+     0.3934325304999647,
+     30.6
+    ],
+    "contract_labor_ratio": [
+     0.014735632121507476,
+     0.07498537482438535,
+     9.2
+    ],
+    "fte_per_adj_occupied_bed": [
+     6.795179516609582,
+     4.514551650888722,
+     90.8
+    ],
+    "occupancy_rate": [
+     0.5742064817908453,
+     0.672318485239549,
+     26.0
+    ],
+    "alos": [
+     2.901815111861545,
+     4.1356622420258375,
+     4.1
+    ],
+    "cost_to_charge_ratio": [
+     0.223973,
+     0.206077,
+     56.6
+    ],
+    "contractual_allowance_pct": [
+     0.8278633154840015,
+     0.7597205385787593,
+     75.7
+    ],
+    "uncompensated_care_pct": [
+     0.006529122475869255,
+     0.023693705880738138,
+     3.9
+    ],
+    "medicare_day_share": [
+     0.0017327172560867247,
+     0.24487509674558028,
+     0.0
+    ],
+    "medicaid_day_share": [
+     0.500044428647592,
+     0.06867177773409344,
+     100.0
+    ],
+    "outpatient_revenue_share": [
+     0.17716275984775637,
+     0.4584401895892208,
+     0.2
+    ],
+    "days_cash_on_hand": [
+     30.9188108774031,
+     13.920616698791846,
+     59.0
+    ],
+    "current_ratio": [
+     0.3145315817562833,
+     1.9340161543594079,
+     1.6
+    ],
+    "days_in_ar": [
+     81.85159100950945,
+     49.981316767727336,
+     95.4
+    ],
+    "debt_to_assets": [
+     0.6680249038086584,
+     0.40618245720529167,
+     75.9
+    ]
+   },
+   "peers": 412,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.42980591146181396,
+     "to": -0.2810640086981171,
+     "change": 0.14874190276369686,
+     "change_fmt": "+14.9 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 39447.94905012242,
+     "to": 42922.783848030165,
+     "change": 3474.8347979077444,
+     "change_fmt": "+8.8%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 27589.723006384396,
+     "to": 33505.57314591212,
+     "change": 5915.850139527727,
+     "change_fmt": "+21.4%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.5742064817908453,
+     "to": 0.6172736384898095,
+     "change": 0.043067156698964215,
+     "change_fmt": "+4.3 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 2.901815111861545,
+     "to": 2.897357484513448,
+     "change": -0.00445762734809696,
+     "change_fmt": "-0.2%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 6.795179516609582,
+     "to": 6.0736217758610085,
+     "change": -0.7215577407485734,
+     "change_fmt": "-10.6%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "490024",
+   "year": 2023,
+   "opportunities": {
+    "Unit cost": 512125724.5626534,
+    "Staffing productivity": 259467481.81935066,
+    "Revenue cycle": 51853128.09894336,
+    "Contract labor": 1268250.5082293288
+   },
+   "opportunity_assumptions": {
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Staffing productivity": "About 2,646 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Revenue cycle": "A one-time working capital improvement, not recurring profit.",
+    "Contract labor": "Assumes converting excess contract labor to employed staff saves 25% of that spend."
+   },
+   "total_recurring": 512125724.5626534,
+   "benchmark": {
+    "operating_margin": [
+     -0.1152593453409756,
+     -0.020967091521855778,
+     24.4
+    ],
+    "total_margin": [
+     0.05588208785736982,
+     0.06590674613088138,
+     43.2
+    ],
+    "opex_per_adj_discharge": [
+     33255.229027114365,
+     23247.289145971867,
+     75.4
+    ],
+    "npr_per_adj_discharge": [
+     29818.381855340584,
+     22390.528272006264,
+     73.4
+    ],
+    "labor_cost_share": [
+     0.6239029140902248,
+     0.3957228927774208,
+     90.7
+    ],
+    "contract_labor_ratio": [
+     0.07353341477135741,
+     0.0656663295205336,
+     57.5
+    ],
+    "fte_per_adj_occupied_bed": [
+     8.056975749411892,
+     4.815044404701553,
+     88.1
+    ],
+    "occupancy_rate": [
+     0.7152216455373096,
+     0.7669435057317169,
+     33.5
+    ],
+    "alos": [
+     4.30517618137121,
+     4.335783360858311,
+     46.2
+    ],
+    "cost_to_charge_ratio": [
+     0.23137,
+     0.2170635,
+     60.0
+    ],
+    "contractual_allowance_pct": [
+     0.6916634113471647,
+     0.7423192932801125,
+     23.2
+    ],
+    "uncompensated_care_pct": [
+     0.013703798497390783,
+     0.025829576191305693,
+     25.4
+    ],
+    "medicare_day_share": [
+     0.24703356775430962,
+     0.19831059964076497,
+     74.6
+    ],
+    "medicaid_day_share": [
+     0.08098961235490436,
+     0.06522492627463905,
+     63.0
+    ],
+    "outpatient_revenue_share": [
+     0.42765510658693323,
+     0.465484839734522,
+     36.2
+    ],
+    "days_cash_on_hand": [
+     1.1489224645602458,
+     19.294297182147414,
+     29.7
+    ],
+    "current_ratio": [
+     1.0618962851753,
+     2.3011188340037587,
+     14.5
+    ],
+    "days_in_ar": [
+     64.96297202723548,
+     52.559255005947655,
+     77.6
+    ],
+    "debt_to_assets": [
+     0.5196425815922464,
+     0.4210839760696242,
+     63.4
+    ]
+   },
+   "peers": 260,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.04774988992168871,
+     "to": -0.059434577554821226,
+     "change": -0.011684687633132518,
+     "change_fmt": "-1.2 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 34996.94655996104,
+     "to": 32246.272862082606,
+     "change": -2750.6736978784356,
+     "change_fmt": "-7.9%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 33402.00452092321,
+     "to": 30437.24789170759,
+     "change": -2964.7566292156225,
+     "change_fmt": "-8.9%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.6908732172050285,
+     "to": 0.7430169805356095,
+     "change": 0.05214376333058102,
+     "change_fmt": "+5.2 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.893156591870958,
+     "to": 3.998815129879994,
+     "change": -0.894341461990964,
+     "change_fmt": "-18.3%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 8.308152858727833,
+     "to": 8.119143347175653,
+     "change": -0.1890095115521806,
+     "change_fmt": "-2.3%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "230132",
+   "year": 2024,
+   "opportunities": {
+    "Unit cost": 71158632.94080462,
+    "Staffing productivity": 41420572.47443476,
+    "Contract labor": 2796745.074932583,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Staffing productivity": "About 483 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Contract labor": "Assumes converting excess contract labor to employed staff saves 25% of that spend.",
+    "Length of stay": "Frees about 4,086 bed days a year (about 11.2 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 71158632.94080462,
+   "benchmark": {
+    "operating_margin": [
+     -0.008808055884754763,
+     -0.013547113090067234,
+     51.4
+    ],
+    "total_margin": [
+     0.10093438366967016,
+     0.06249366477457185,
+     65.1
+    ],
+    "opex_per_adj_discharge": [
+     20541.242397052,
+     17645.92645212576,
+     64.8
+    ],
+    "npr_per_adj_discharge": [
+     20361.893699428,
+     17673.528507621148,
+     66.3
+    ],
+    "labor_cost_share": [
+     0.4811382995177,
+     0.4064531690081428,
+     77.5
+    ],
+    "contract_labor_ratio": [
+     0.09334391493564173,
+     0.035978887234185,
+     84.3
+    ],
+    "fte_per_adj_occupied_bed": [
+     5.523105188711439,
+     4.3500086702750504,
+     76.3
+    ],
+    "occupancy_rate": [
+     0.7302060236511456,
+     0.6955628202245325,
+     60.6
+    ],
+    "alos": [
+     4.21364787418366,
+     3.9413893078095787,
+     66.7
+    ],
+    "cost_to_charge_ratio": [
+     0.236168,
+     0.19532349999999998,
+     68.2
+    ],
+    "contractual_allowance_pct": [
+     0.7114047048759625,
+     0.7732092610114609,
+     28.1
+    ],
+    "uncompensated_care_pct": [
+     0.01830003267852367,
+     0.02699013460106816,
+     28.7
+    ],
+    "medicare_day_share": [
+     0.13515191114015027,
+     0.21698207995873517,
+     13.6
+    ],
+    "medicaid_day_share": [
+     0.07608624632473047,
+     0.058525183583278614,
+     59.8
+    ],
+    "outpatient_revenue_share": [
+     0.38943302767345345,
+     0.4763166478901643,
+     23.0
+    ],
+    "days_cash_on_hand": [
+     68.66826112678129,
+     9.223029875300142,
+     80.6
+    ],
+    "current_ratio": [
+     2.3632221148143353,
+     2.392910393250464,
+     49.7
+    ],
+    "days_in_ar": [
+     47.15033210734128,
+     49.77275072772114,
+     41.2
+    ],
+    "debt_to_assets": [
+     0.7689641671744272,
+     0.3596725290759982,
+     85.4
+    ]
+   },
+   "peers": 396,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.1363539182563069,
+     "to": -0.008808055884754763,
+     "change": 0.12754586237155216,
+     "change_fmt": "+12.8 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 21287.791180320466,
+     "to": 20541.242397052,
+     "change": -746.5487832684667,
+     "change_fmt": "-3.5%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 18733.416445631476,
+     "to": 20361.893699428,
+     "change": 1628.4772537965255,
+     "change_fmt": "+8.7%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.6176694929306552,
+     "to": 0.7302060236511456,
+     "change": 0.11253653072049041,
+     "change_fmt": "+11.3 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.1989178627789885,
+     "to": 4.21364787418366,
+     "change": 0.014730011404671117,
+     "change_fmt": "+0.4%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 6.193022016914778,
+     "to": 5.523105188711439,
+     "change": -0.6699168282033394,
+     "change_fmt": "-10.8%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "141349",
+   "year": 2023,
+   "opportunities": {
+    "Revenue yield": 34471807.91627261,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Revenue yield": "Largely driven by payer mix and contracts. Treat as an upper bound.",
+    "Length of stay": "Frees about 136 bed days a year (about 0.4 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 0,
+   "benchmark": {
+    "operating_margin": [
+     -0.03142762667719637,
+     -0.05883584978923144,
+     57.9
+    ],
+    "total_margin": [
+     0.06369022504859703,
+     0.04597415270803995,
+     57.7
+    ],
+    "opex_per_adj_discharge": [
+     9024.777325303918,
+     16418.849332153517,
+     14.0
+    ],
+    "npr_per_adj_discharge": [
+     8749.792124899503,
+     15450.059862253205,
+     14.6
+    ],
+    "labor_cost_share": [
+     0.4954574841042453,
+     0.4653801265475158,
+     66.2
+    ],
+    "contract_labor_ratio": [
+     null,
+     0.079381914604188,
+     null
+    ],
+    "fte_per_adj_occupied_bed": [
+     1.6427943800099443,
+     3.81712402639574,
+     8.7
+    ],
+    "occupancy_rate": [
+     0.10907103825136612,
+     0.10314207650273224,
+     52.9
+    ],
+    "alos": [
+     3.501754385964912,
+     3.022791244227038,
+     76.5
+    ],
+    "cost_to_charge_ratio": [
+     0.378392,
+     0.54174,
+     20.8
+    ],
+    "contractual_allowance_pct": [
+     0.6000465062861369,
+     0.47891758098828374,
+     78.7
+    ],
+    "uncompensated_care_pct": [
+     0.02241703816726605,
+     0.030417982770804812,
+     33.6
+    ],
+    "medicare_day_share": [
+     0.6808415398388541,
+     0.4828733018019007,
+     80.2
+    ],
+    "medicaid_day_share": [
+     0.0035810205908683975,
+     0.026234776281807575,
+     11.1
+    ],
+    "outpatient_revenue_share": [
+     0.9447560485318183,
+     0.8464477128361304,
+     95.3
+    ],
+    "days_cash_on_hand": [
+     197.38649391157958,
+     61.9503064210307,
+     84.5
+    ],
+    "current_ratio": [
+     5.80327766169541,
+     2.968886153396777,
+     81.3
+    ],
+    "days_in_ar": [
+     41.56665900746697,
+     49.12795693379548,
+     29.0
+    ],
+    "debt_to_assets": [
+     0.1058806795650295,
+     0.36922267787015406,
+     11.1
+    ]
+   },
+   "peers": 1333,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.03184762888374524,
+     "to": -0.03458045267904567,
+     "change": -0.002732823795300432,
+     "change_fmt": "-0.3 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 7252.81270241036,
+     "to": 8841.201271553555,
+     "change": 1588.3885691431951,
+     "change_fmt": "+21.9%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 7028.957085705054,
+     "to": 8545.687528368884,
+     "change": 1516.7304426638302,
+     "change_fmt": "+21.6%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.13654794520547944,
+     "to": 0.09347945205479452,
+     "change": -0.04306849315068492,
+     "change_fmt": "-4.3 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 3.5,
+     "to": 3.206766917293233,
+     "change": -0.29323308270676707,
+     "change_fmt": "-8.4%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 1.6421128629612336,
+     "to": 1.3280063749577684,
+     "change": -0.3141064880034652,
+     "change_fmt": "-19.1%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "141300",
+   "year": 2024,
+   "opportunities": {
+    "Revenue yield": 7214019.133184024,
+    "Revenue cycle": 1390215.3279459116,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Revenue yield": "Largely driven by payer mix and contracts. Treat as an upper bound.",
+    "Revenue cycle": "A one-time working capital improvement, not recurring profit.",
+    "Length of stay": "Frees about 9 bed days a year (about 0.0 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 0,
+   "benchmark": {
+    "operating_margin": [
+     -0.12453181495893173,
+     -0.04877050274159033,
+     30.9
+    ],
+    "total_margin": [
+     0.06273906387956484,
+     0.05636980704337907,
+     53.1
+    ],
+    "opex_per_adj_discharge": [
+     13082.196723670864,
+     16951.071449805204,
+     32.8
+    ],
+    "npr_per_adj_discharge": [
+     11633.460743081449,
+     16409.147806307046,
+     27.8
+    ],
+    "labor_cost_share": [
+     0.5616336884807233,
+     0.46694068993342747,
+     88.1
+    ],
+    "contract_labor_ratio": [
+     null,
+     0.027445251327974252,
+     null
+    ],
+    "fte_per_adj_occupied_bed": [
+     3.3255327098315983,
+     3.6498309750894986,
+     42.3
+    ],
+    "occupancy_rate": [
+     0.048438356164383564,
+     0.0994535519125683,
+     24.9
+    ],
+    "alos": [
+     3.0694444444444446,
+     3.0067644773527125,
+     54.0
+    ],
+    "cost_to_charge_ratio": [
+     0.635574,
+     0.52609,
+     68.1
+    ],
+    "contractual_allowance_pct": [
+     0.40282755013437854,
+     0.4856689992413203,
+     31.0
+    ],
+    "uncompensated_care_pct": [
+     0.01231084527568618,
+     0.031096893732662258,
+     10.7
+    ],
+    "medicare_day_share": [
+     0.6603618421052632,
+     0.45987158908507225,
+     81.0
+    ],
+    "medicaid_day_share": [
+     null,
+     0.025434712975038323,
+     null
+    ],
+    "outpatient_revenue_share": [
+     0.9046718723074749,
+     0.8525785927675369,
+     79.7
+    ],
+    "days_cash_on_hand": [
+     26.107724423890854,
+     58.97200753871154,
+     34.5
+    ],
+    "current_ratio": [
+     1.6388039037052697,
+     2.85975449950364,
+     26.4
+    ],
+    "days_in_ar": [
+     77.38764014253539,
+     48.51246816454064,
+     89.6
+    ],
+    "debt_to_assets": [
+     0.5100784403584049,
+     0.3717270278046795,
+     66.5
+    ]
+   },
+   "peers": 1347,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.06899227132931854,
+     "to": -0.12453181495893173,
+     "change": -0.05553954362961319,
+     "change_fmt": "-5.6 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 9984.527237655022,
+     "to": 13082.196723670864,
+     "change": 3097.6694860158423,
+     "change_fmt": "+31.0%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 9340.130425114312,
+     "to": 11633.460743081449,
+     "change": 2293.3303179671366,
+     "change_fmt": "+24.6%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.04252054794520548,
+     "to": 0.048438356164383564,
+     "change": 0.005917808219178082,
+     "change_fmt": "+0.6 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 3.154471544715447,
+     "to": 3.0694444444444446,
+     "change": -0.08502710027100235,
+     "change_fmt": "-2.7%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 3.80537609427496,
+     "to": 3.3255327098315983,
+     "change": -0.47984338444336183,
+     "change_fmt": "-12.6%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "490118",
+   "year": 2022,
+   "opportunities": {
+    "Revenue yield": 237959349.02330223
+   },
+   "opportunity_assumptions": {
+    "Revenue yield": "Largely driven by payer mix and contracts. Treat as an upper bound."
+   },
+   "total_recurring": 0,
+   "benchmark": {
+    "operating_margin": [
+     0.1888286995096516,
+     -0.03490695399307732,
+     94.5
+    ],
+    "total_margin": [
+     0.25372725899685994,
+     0.03297611109111433,
+     96.5
+    ],
+    "opex_per_adj_discharge": [
+     13158.22740146017,
+     23285.55281924203,
+     8.7
+    ],
+    "npr_per_adj_discharge": [
+     16221.268421979546,
+     22065.095566307755,
+     24.0
+    ],
+    "labor_cost_share": [
+     0.32450314009950765,
+     0.38958454864493,
+     19.0
+    ],
+    "contract_labor_ratio": [
+     null,
+     0.09026211972560691,
+     null
+    ],
+    "fte_per_adj_occupied_bed": [
+     2.8590187414856576,
+     4.822973707838248,
+     1.2
+    ],
+    "occupancy_rate": [
+     0.3547807761029917,
+     0.7528952460737316,
+     0.4
+    ],
+    "alos": [
+     3.898409182440596,
+     4.418641314451206,
+     23.2
+    ],
+    "cost_to_charge_ratio": [
+     0.071531,
+     0.228734,
+     3.1
+    ],
+    "contractual_allowance_pct": [
+     0.8943229790445589,
+     0.7339517345739981,
+     96.8
+    ],
+    "uncompensated_care_pct": [
+     0.025307012348317733,
+     0.023580091771586927,
+     52.2
+    ],
+    "medicare_day_share": [
+     0.24886465085587858,
+     0.2160252074937952,
+     68.5
+    ],
+    "medicaid_day_share": [
+     0.05678686488374801,
+     0.06947171488904531,
+     41.4
+    ],
+    "outpatient_revenue_share": [
+     0.5121780973456597,
+     0.4609411860531611,
+     66.9
+    ],
+    "days_cash_on_hand": [
+     null,
+     22.66578459830638,
+     null
+    ],
+    "current_ratio": [
+     1.7852288829519143,
+     2.2097941774256915,
+     37.9
+    ],
+    "days_in_ar": [
+     45.714242171096785,
+     51.61921963735405,
+     30.9
+    ],
+    "debt_to_assets": [
+     null,
+     0.45016549239756704,
+     null
+    ]
+   },
+   "peers": 254,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.17101344863358764,
+     "to": 0.35286258289616773,
+     "change": 0.1818491342625801,
+     "change_fmt": "+18.2 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 13050.197511443906,
+     "to": 12121.634613554772,
+     "change": -928.5628978891345,
+     "change_fmt": "-7.1%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 15742.35129621025,
+     "to": 18731.16017275489,
+     "change": 2988.808876544641,
+     "change_fmt": "+19.0%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.37432314007656475,
+     "to": 0.3506299537270353,
+     "change": -0.023693186349529438,
+     "change_fmt": "-2.4 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 3.9276484537579246,
+     "to": 3.4864926427042047,
+     "change": -0.4411558110537199,
+     "change_fmt": "-11.2%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 2.8993733660902956,
+     "to": 3.0528673874596617,
+     "change": 0.15349402136936607,
+     "change_fmt": "+5.3%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "363040",
+   "year": 2023,
+   "opportunities": {
+    "Unit cost": 2620089.8793647205,
+    "Revenue cycle": 972067.0826270339,
+    "Staffing productivity": 881121.6250157363,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Revenue cycle": "A one-time working capital improvement, not recurring profit.",
+    "Staffing productivity": "About 11 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Length of stay": "Frees about 1,580 bed days a year (about 4.3 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 2620089.8793647205,
+   "benchmark": {
+    "operating_margin": [
+     0.05321755518755514,
+     0.11061193817385531,
+     33.7
+    ],
+    "total_margin": [
+     0.054339962516629606,
+     0.12704768822014986,
+     31.0
+    ],
+    "opex_per_adj_discharge": [
+     22913.676470588234,
+     19050.046753233328,
+     81.7
+    ],
+    "npr_per_adj_discharge": [
+     24201.62794117647,
+     21547.07833989832,
+     79.0
+    ],
+    "labor_cost_share": [
+     0.5145873795222475,
+     0.5314155223650601,
+     38.6
+    ],
+    "contract_labor_ratio": [
+     null,
+     0.04092277315577298,
+     null
+    ],
+    "fte_per_adj_occupied_bed": [
+     3.7619723391461215,
+     3.348984410842586,
+     83.0
+    ],
+    "occupancy_rate": [
+     0.6815573770491803,
+     0.7646710666382797,
+     32.3
+    ],
+    "alos": [
+     14.673529411764706,
+     12.34325288890311,
+     88.7
+    ],
+    "cost_to_charge_ratio": [
+     0.6221961607406411,
+     0.517904501670457,
+     85.7
+    ],
+    "contractual_allowance_pct": [
+     0.34530707730899685,
+     0.37562037385130037,
+     40.0
+    ],
+    "uncompensated_care_pct": [
+     null,
+     4.046244769682147e-05,
+     null
+    ],
+    "medicare_day_share": [
+     0.3632992583684105,
+     0.5870474409632219,
+     10.0
+    ],
+    "medicaid_day_share": [
+     0.005913008618961716,
+     0.012593310160123083,
+     29.8
+    ],
+    "outpatient_revenue_share": [
+     null,
+     0.019538840971502623,
+     null
+    ],
+    "days_cash_on_hand": [
+     18.604625709431087,
+     38.38365323434297,
+     32.1
+    ],
+    "current_ratio": [
+     0.017125289015371175,
+     2.031496447432486,
+     5.0
+    ],
+    "days_in_ar": [
+     67.29089869805185,
+     45.67248470575694,
+     90.6
+    ],
+    "debt_to_assets": [
+     1.030072371393428,
+     0.5423230764018225,
+     90.3
+    ]
+   },
+   "peers": 300,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.010902432661455675,
+     "to": 0.04285085904881928,
+     "change": 0.05375329171027496,
+     "change_fmt": "+5.4 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 21280.74074074074,
+     "to": 22700.118741058654,
+     "change": 1419.3780003179127,
+     "change_fmt": "+6.7%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 21051.231111111112,
+     "to": 23716.38626609442,
+     "change": 2665.1551549833093,
+     "change_fmt": "+12.7%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.6471917808219179,
+     "to": 0.6974657534246576,
+     "change": 0.05027397260273969,
+     "change_fmt": "+5.0 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 13.998518518518518,
+     "to": 14.567954220314736,
+     "change": 0.5694357017962179,
+     "change_fmt": "+4.1%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.1185628108794585,
+     "to": 3.9098693901600705,
+     "change": -0.208693420719388,
+     "change_fmt": "-5.1%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  },
+  {
+   "ccn": "330013",
+   "year": 2024,
+   "opportunities": {
+    "Revenue yield": 57079533.346144415,
+    "Unit cost": 55331423.971120864,
+    "Contract labor": 20026484.81490139,
+    "Staffing productivity": 17138624.99456557,
+    "Length of stay": null
+   },
+   "opportunity_assumptions": {
+    "Revenue yield": "Largely driven by payer mix and contracts. Treat as an upper bound.",
+    "Unit cost": "Volume held constant. Some gap may reflect case mix, teaching, or service lines that peers lack.",
+    "Contract labor": "Assumes converting excess contract labor to employed staff saves 25% of that spend.",
+    "Staffing productivity": "About 214 FTEs above target. Achieved over time through attrition and scheduling, not layoffs. Excludes benefits.",
+    "Length of stay": "Frees about 32,489 bed days a year (about 89.0 beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled."
+   },
+   "total_recurring": 55331423.971120864,
+   "benchmark": {
+    "operating_margin": [
+     -0.13099992295344282,
+     -0.003142981440634341,
+     23.5
+    ],
+    "total_margin": [
+     0.036290358360272085,
+     0.0739173551216488,
+     24.6
+    ],
+    "opex_per_adj_discharge": [
+     25653.72025544391,
+     24656.087809382258,
+     51.8
+    ],
+    "npr_per_adj_discharge": [
+     22682.335988540945,
+     23711.48706373996,
+     45.3
+    ],
+    "labor_cost_share": [
+     0.3771755975159967,
+     0.3968844819804497,
+     41.8
+    ],
+    "contract_labor_ratio": [
+     0.23217423460034475,
+     0.036539820790521024,
+     97.2
+    ],
+    "fte_per_adj_occupied_bed": [
+     5.006608291089341,
+     4.797052278164239,
+     54.9
+    ],
+    "occupancy_rate": [
+     0.8910439414898313,
+     0.7942590803160348,
+     81.7
+    ],
+    "alos": [
+     5.258815355219732,
+     4.31567607215715,
+     84.8
+    ],
+    "cost_to_charge_ratio": [
+     0.289467,
+     0.214153,
+     86.0
+    ],
+    "contractual_allowance_pct": [
+     0.6645614346052016,
+     0.7398356287873062,
+     14.1
+    ],
+    "uncompensated_care_pct": [
+     0.011459483491841489,
+     0.025377202086086854,
+     11.8
+    ],
+    "medicare_day_share": [
+     0.2008193006159863,
+     0.19161562386704067,
+     56.4
+    ],
+    "medicaid_day_share": [
+     0.054432986130596,
+     0.0644913380417749,
+     39.1
+    ],
+    "outpatient_revenue_share": [
+     0.37890507998904144,
+     0.4752417200740491,
+     20.6
+    ],
+    "days_cash_on_hand": [
+     77.86426605710183,
+     21.791025041463033,
+     75.8
+    ],
+    "current_ratio": [
+     3.1325378391165604,
+     2.345332816127966,
+     61.8
+    ],
+    "days_in_ar": [
+     51.21926112529233,
+     51.523460559441546,
+     48.2
+    ],
+    "debt_to_assets": [
+     0.4739547292729813,
+     0.4302003779480596,
+     56.3
+    ]
+   },
+   "peers": 257,
+   "trend_change": {
+    "operating_margin": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": -0.06923043389078096,
+     "to": -0.13099992295344282,
+     "change": -0.06176948906266186,
+     "change_fmt": "-6.2 percentage points"
+    },
+    "opex_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 22100.636282319814,
+     "to": 25653.72025544391,
+     "change": 3553.083973124096,
+     "change_fmt": "+16.1%"
+    },
+    "npr_per_adj_discharge": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 20669.666314957638,
+     "to": 22682.335988540945,
+     "change": 2012.6696735833066,
+     "change_fmt": "+9.7%"
+    },
+    "occupancy_rate": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 0.7786952113738712,
+     "to": 0.8910439414898313,
+     "change": 0.11234873011596014,
+     "change_fmt": "+11.2 percentage points"
+    },
+    "alos": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 4.823965879878476,
+     "to": 5.258815355219732,
+     "change": 0.43484947534125595,
+     "change_fmt": "+9.0%"
+    },
+    "fte_per_adj_occupied_bed": {
+     "from_year": 2021,
+     "to_year": 2024,
+     "from": 5.431451114678263,
+     "to": 5.006608291089341,
+     "change": -0.42484282358892234,
+     "change_fmt": "-7.8%"
+    }
+   },
+   "trend_years": [
+    2021,
+    2022,
+    2023,
+    2024
+   ]
+  }
+ ]
+}

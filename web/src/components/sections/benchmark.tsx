@@ -8,7 +8,7 @@ import { PercentileStrip } from "@/components/charts/percentile-strip";
 import { PeerComparePanel } from "@/components/sections/peer-compare-panel";
 import { Button, Card, ErrorState, Segmented, Skeleton, StatusBadge } from "@/components/ui/primitives";
 import { Tooltip } from "@/components/ui/tooltip";
-import type { KpiRow, Status } from "@/lib/api";
+import type { KpiRow, PeerPeriodCheck, Status } from "@/lib/api";
 import { useBenchmark, useKpiDefs } from "@/lib/queries";
 import { STATUS_STYLE } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
@@ -57,6 +57,7 @@ export function Benchmark() {
           {bm.data?.peer_group.relaxed_dimensions?.length ? (
             <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">Widened to reach 10 peers (dropped {bm.data.peer_group.relaxed_dimensions.join(", ")}).</p>
           ) : null}
+          {bm.data?.period_check && <PeriodCheckLine check={bm.data.period_check} />}
         </div>
         <Segmented
           layoutId="bm-filter"
@@ -147,5 +148,24 @@ export function Benchmark() {
       </p>
       <PeerComparePanel ccn={ccn} year={year} kpi={compare?.kpi ?? null} kpiLabel={compare?.label ?? ""} onClose={() => setCompare(null)} returnFocus={compareTrigger} />
     </div>
+  );
+}
+
+const REASON_TEXT: Record<string, string> = {
+  subject_incompatible: "this report's period is not comparable",
+  peer_incompatible: "peer period not comparable",
+  nonaligned_window: "windows overlap less than half a period",
+};
+
+/** Share of subject-vs-peer comparisons whose fiscal periods line up (the guardrail KPI). */
+function PeriodCheckLine({ check }: { check: PeerPeriodCheck }) {
+  const failed = Object.entries(check.failed_by_reason).map(([k, v]) => `${v} ${REASON_TEXT[k] ?? k}`).join("; ");
+  return (
+    <Tooltip content={`${check.note} A comparison passes when both periods are comparable and the windows overlap for at least half the shorter period.`}>
+      <p tabIndex={0} className="mt-1 w-fit cursor-help text-xs text-muted underline decoration-dotted underline-offset-4">
+        Period check: {check.passed} of {check.comparisons} peer comparisons pass ({check.pass_rate_pct ?? 0}%)
+        {failed ? `. Not passing: ${failed}.` : "."}
+      </p>
+    </Tooltip>
   );
 }

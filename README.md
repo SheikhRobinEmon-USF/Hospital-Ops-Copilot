@@ -31,6 +31,11 @@ Pick any of the 6,264 Medicare-certified US hospitals in the CMS Hospital Provid
 - **Capacity-constrained volume planning.** Cap a change in inpatient demand at the bed-days actually
   available (a labelled planning input or the reported figure), see unserved days and feasible stays,
   and price only the feasible volume. See [methodology](docs/methodology.md#capacity-constrained-volume-planning).
+- **Fiscal-period comparability guardrail.** Every view shows each report's fiscal start, end and
+  length. Nonstandard periods are flagged. Reports that are not comparable are left out of annualized
+  dollar figures and trend changes unless a documented adjustment applies (52/53-week years). The
+  benchmark shows how many peer comparisons pass the period check. See
+  [methodology](docs/methodology.md#fiscal-period-comparability).
 - **Market rankings** by any KPI, state, facility type, and size.
 - **A copilot** that answers plain-English questions ("Where are our biggest savings
   opportunities?", "What happens to our margin if labor costs rise 4%?") with a local LLM. The model
@@ -45,7 +50,7 @@ Pick any of the 6,264 Medicare-certified US hospitals in the CMS Hospital Provid
   TanStack Query, and Storybook. Dark-mode-first dashboard with a docked, streaming AI copilot, a `⌘K` command
   palette, proactive insights, and voice input.
 - **REST API** (FastAPI): every analytic as an endpoint, plus `/ask/stream` (server-sent events) for the agent.
-- **CLI** (`hoc`): download, build, ask, evaluate.
+- **CLI** (`hoc`): download, build, ask, evaluate, and `hoc period-report` (the period-check KPI by year).
 - **Streamlit app** (`hoc ui`): a lightweight analyst view that runs without Node.js.
 
 ## Why it is built this way

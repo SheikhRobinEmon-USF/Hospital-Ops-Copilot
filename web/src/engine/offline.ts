@@ -253,10 +253,14 @@ function tOpps(r: ToolResult): string {
   if (!d.opportunities.length) return `${d.hospital.name} is at or better than the ${d.target} on every sized KPI in ${d.hospital.year}.`;
   const lines = [`**${d.hospital.name}** (${d.hospital.year}), gaps to the ${d.target} of ${d.peer_group.n_hospitals} peers (${d.peer_group.definition}):`, ""];
   for (const o of d.opportunities) {
-    const impact = o.annual_impact_usd !== null ? o.annual_impact_fmt : o.assumptions.split(". ")[0];
+    const impact = o.annual_impact_usd !== null || o.period_excluded ? o.annual_impact_fmt : o.assumptions.split(". ")[0];
     lines.push(`- ${o.area}: ${o.current} vs target ${o.target}, ${impact} (${o.impact_type}).`);
   }
-  lines.push("", `Estimated recurring cost savings: ${d.total_recurring_cost_savings_fmt} a year (labor gaps are part of the unit-cost gap, so they are not added).`, d.caveat);
+  if (d.total_recurring_cost_savings_usd === null && d.period_note) lines.push("", d.period_note, d.caveat);
+  else {
+    lines.push("", `Estimated recurring cost savings: ${d.total_recurring_cost_savings_fmt} a year (labor gaps are part of the unit-cost gap, so they are not added).`, d.caveat);
+    if (d.period_note) lines.push(d.period_note);
+  }
   return lines.join("\n");
 }
 
@@ -264,7 +268,9 @@ function tTrend(ds: Dataset, r: ToolResult): string {
   const e = err(r);
   if (e) return e;
   const d = r.data as Any;
-  const lines = [`**${d.hospital.name}**, ${d.series[0].year} to ${d.series.at(-1).year}:`, ""];
+  const ch = Object.values(d.change)[0] as Any;
+  const span = d.period_excluded_years?.length && ch ? `${ch.from_year} to ${ch.to_year} (comparable reports)` : `${d.series[0].year} to ${d.series.at(-1).year}`;
+  const lines = [`**${d.hospital.name}**, ${span}:`, ""];
   for (const k of d.kpis) {
     const c = d.change[k];
     if (!c) continue;
@@ -273,6 +279,7 @@ function tTrend(ds: Dataset, r: ToolResult): string {
   }
   const partial = (d.series as Any[]).filter((p) => !p.full_year_report).map((p) => String(p.year));
   if (partial.length) lines.push(`Partial-year reports: ${partial.join(", ")}.`);
+  if (d.period_note) lines.push(d.period_note);
   return lines.join("\n");
 }
 
