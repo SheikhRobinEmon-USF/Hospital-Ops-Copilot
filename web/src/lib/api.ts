@@ -198,7 +198,7 @@ export interface CapacityMoney {
 
 export interface CapacityPlan {
   hospital: { ccn: string; name: string; year: number };
-  period: { fiscal_period: string; period_days: number; full_year: boolean; status: PeriodCheck["status"]; flags: PeriodFlag[] };
+  period: { fiscal_period: string; period_days: number | null; full_year: boolean; status: PeriodCheck["status"]; flags: PeriodFlag[] };
   inputs: {
     demand_growth_pct: number;
     alos_days: number;

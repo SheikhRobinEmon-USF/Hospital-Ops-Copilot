@@ -349,7 +349,13 @@ export function opportunities(ds: Dataset, ccn: string, year?: number | null, pe
     const freed = (v - t) * apDis;
     out.push({ area: "Length of stay", kpi: "alos", current: fv("alos", v), target: fv("alos", t), annual_impact_usd: null, impact_type: "capacity",
       formula: "(current - target ALOS) x discharges = bed days freed",
-      assumptions: `${annualize !== null ? `Frees about ${pyComma(freed * annualize, 0)} bed days a year` : `Frees about ${pyComma(freed, 0)} bed days over this ${pyComma(period, 0)}-day report`} (about ${pyComma(freed / period, 1)} beds of daily capacity). Not case-mix adjusted; value depends on whether freed beds are refilled.`, period_excluded: false });
+      assumptions: `${
+        annualize !== null
+          ? `Frees about ${pyComma(freed * annualize, 0)} bed days a year (about ${pyComma(freed / period, 1)} beds of daily capacity). `
+          : (rp.period_days ?? 0) > 0
+            ? `Frees about ${pyComma(freed, 0)} bed days over this ${pyComma(period, 0)}-day report (about ${pyComma(freed / period, 1)} beds of daily capacity). `
+            : `Frees about ${pyComma(freed, 0)} bed days over this report (its length is unknown). `
+      }Not case-mix adjusted; value depends on whether freed beds are refilled.`, period_excluded: false });
   }
 
   v = num(r, "npr_per_adj_discharge");
@@ -428,7 +434,7 @@ export function trend(ds: Dataset, ccn: string, kpis?: string[] | null, peerDims
     hospital: { ccn: r0.ccn, name: r0.name }, kpis: keys, series, change,
     period_excluded_years: excludedYears,
     period_note: excludedYears.length
-      ? `Change excludes ${excludedYears.join(", ")}: the report period is not comparable (not a full year or not readable).`
+      ? `Change excludes ${excludedYears.join(", ")}: the report period is not comparable (shorter or longer than a year, or dates unreadable).`
       : null,
     source: sourceCitation(r0, [...fieldSet].sort(pyStringCompare)) };
 }
@@ -580,16 +586,18 @@ export function capacityPlan(
     out.financial.baseline.operating_margin_fmt = formatValue(ds, "operating_margin", out.financial.baseline.operating_margin);
     out.financial.feasible.operating_margin_fmt = formatValue(ds, "operating_margin", out.financial.feasible.operating_margin);
   }
-  const period = num(r, "period_days")!;
+  const rp = reportPeriod(r);
+  const period = rp.period_days;
   const notes = [
     "Annual planning arithmetic on reported totals: it does not forecast arrivals, set discharge timing or prescribe clinical staffing. Not adjusted for case mix, seasonality or daily peaks.",
   ];
   if (basis === "reported")
     notes.push("Capacity uses the reported bed days available for adults and pediatrics (CMS Worksheet S-3). It is a reported figure, not a verified count of staffed beds.");
   else notes.push("Capacity is a planning input you supplied, not a reported figure.");
-  const rp = reportPeriod(r);
-  if (rp.status !== "standard")
-    notes.push(`${rp.label}: this report covers ${period} days, not 12 calendar months; all volumes and capacity are for that period.`);
+  if (rp.status !== "standard") {
+    const covers = (period ?? 0) > 0 ? `covers ${period} days` : "has no usable fiscal dates";
+    notes.push(`${rp.label}: this report ${covers}, not 12 calendar months; all volumes and capacity are for the report's own period.`);
+  }
   if (out.financial)
     notes.push("Only the feasible volume is priced. Revenue changes by the feasible discharge change x the inpatient share of charges; operating expense moves with volume at the variable cost share (the What-if lever). Payment rates, labor and other levers stay at zero.");
   return {

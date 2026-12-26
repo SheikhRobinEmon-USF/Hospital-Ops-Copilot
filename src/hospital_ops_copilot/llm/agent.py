@@ -74,6 +74,8 @@ def _tool_summary(tr: ToolResult) -> str:
     if tr.name == "benchmark_hospital":
         return f"{len(d['kpis'])} KPIs vs {d['peer_group']['n_hospitals']} peers"
     if tr.name == "find_opportunities":
+        if d.get("total_recurring_cost_savings_usd") is None:
+            return f"{len(d['opportunities'])} opportunities, dollars not annualized (report period)"
         return f"{len(d['opportunities'])} opportunities, {d['total_recurring_cost_savings_fmt']} recurring"
     if tr.name == "get_trend":
         return f"{len(d['series'])} years"

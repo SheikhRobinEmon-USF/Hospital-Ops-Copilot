@@ -145,3 +145,34 @@ def test_standard_periods_reproduce_existing_results(real_store, case):
     else:  # a nonstandard year elsewhere in this hospital's history: the change must start or end elsewhere
         ends = {c["from_year"] for c in t["change"].values()} | {c["to_year"] for c in t["change"].values()}
         assert not ends & set(t["period_excluded_years"])
+
+
+@pytest.mark.parametrize("missing", [None, float("nan"), pd.NaT, "", "NaT"])
+def test_missing_dates_never_raise(missing):
+    for got in (classify_period(missing, "2024-12-31"), classify_period("2024-01-01", missing)):
+        assert got["status"] == "incompatible" and got["flags"][0]["code"] == "missing_dates"
+
+
+@pytest.mark.parametrize("mode", ["missing", "reversed"])
+def test_missing_and_reversed_dates_flow_through_every_analytic(kpi_frame, sample_ccn, mode):
+    """No fiscal dates (NaT) or an end one day before the begin (0 days): every analytic still answers."""
+    year = int(kpi_frame["year"].max())
+    df = kpi_frame.copy()
+    i = df.index[(df["ccn"] == sample_ccn) & (df["year"] == year)][0]
+    if mode == "missing":
+        df.loc[i, ["fy_begin", "fy_end"]] = pd.NaT
+        df.loc[i, "period_days"] = float("nan")
+    else:
+        df.loc[i, "fy_end"] = df.loc[i, "fy_begin"] - pd.Timedelta(days=1)
+        df.loc[i, "period_days"] = 0
+    df.loc[i, "full_year"] = False
+    store = DataStore(df)
+    assert bm.profile(store, sample_ccn, year)["period"]["status"] == "incompatible"
+    assert bm.benchmark(store, sample_ccn, year)["period_check"]["passed"] == 0
+    o = bm.opportunities(store, sample_ccn, year)
+    assert o["total_recurring_cost_savings_usd"] is None
+    assert all("-day report" not in x["assumptions"] for x in o["opportunities"])  # no "0-day" or "365-day" guess
+    assert year in bm.trend(store, sample_ccn)["period_excluded_years"]
+    cap = bm.capacity_plan(store, sample_ccn, year, 5.0, use_reported_capacity=True)
+    assert any("has no usable fiscal dates" in n for n in cap["notes"])
+    assert cap["period"]["period_days"] is None if mode == "missing" else cap["period"]["period_days"] == 0

@@ -89,7 +89,15 @@ def header(p: dict) -> None:
     beds = "?" if p["beds"] is None else f"{p['beds']:.0f}"
     st.title(p["name"].title())
     st.caption(f"CCN {p['ccn']} · {p['city']}, {p['state']} · {p['facility_type']} · {p['ownership']} · "
-               f"{beds} beds · {p['urban_rural']} (Medicare indicator) · fiscal period {p['fiscal_period']}")
+               f"{beds} beds · {p['urban_rural']} (Medicare indicator)")
+    per = p["period"]
+    days = f" · {per['period_days']} days" if per["period_days"] and per["period_days"] > 0 else ""
+    st.caption(f"Fiscal year {per['fy_begin'] or 'unknown'} to {per['fy_end'] or 'unknown'}{days} · {per['label']}")
+    if per["status"] == "incompatible":
+        st.warning(" ".join(f["message"] for f in per["flags"]) + " This report is excluded from annualized comparisons: "
+                   "dollar opportunities are not annualized and trend changes skip it. Ratio KPIs are still benchmarked.")
+    elif per["status"] == "adjusted":
+        st.info(" ".join(f["message"] for f in per["flags"]) + " " + (per["adjustment"] or ""))
     if p["data_quality_flags"]:
         st.warning("Data quality flags for this report: " + ", ".join(p["data_quality_flags"]) +
                    ". Flagged KPIs are excluded as implausible values.")
@@ -128,6 +136,10 @@ def benchmark_tab(b: dict) -> None:
                "Bands mark the 25th to 75th percentile.")
     if b["peer_group"]["relaxed_dimensions"]:
         st.info("Peer group widened to reach 10 peers: dropped " + ", ".join(b["peer_group"]["relaxed_dimensions"]))
+    chk = b.get("period_check")
+    if chk:
+        st.caption(f"Period check: {chk['passed']} of {chk['comparisons']} peer comparisons pass "
+                   f"({chk['pass_rate_pct'] if chk['pass_rate_pct'] is not None else 0}%). {chk['note']}")
     base = alt.Chart(df).encode(y=alt.Y("label:N", sort=None, title=None, axis=alt.Axis(labelLimit=320)))
     band = alt.Chart(pd.DataFrame({"x": [25], "x2": [75]})).mark_rect(opacity=0.12, color="#607d8b").encode(x="x:Q", x2="x2:Q")
     dots = base.mark_circle(size=160).encode(
@@ -150,6 +162,8 @@ def opportunities_tab(ccn: str, year: int, peer_dims: list[str]) -> None:
     c[0].metric("Estimated recurring cost savings", o["total_recurring_cost_savings_fmt"], help=o["total_note"])
     cash = sum(x["annual_impact_usd"] or 0 for x in o["opportunities"] if x["impact_type"] == "one-time cash release")
     c[1].metric("One-time cash release (A/R)", format_usd(cash))
+    if o.get("period_note"):
+        (st.warning if o["total_recurring_cost_savings_usd"] is None else st.info)(o["period_note"])
     if not o["opportunities"]:
         st.success("At or better than target on every sized KPI.")
         return
@@ -183,6 +197,8 @@ def trends_tab(ccn: str, peer_dims: list[str]) -> None:
         c = t["change"][key]
         st.write(f"{KPI_BY_KEY[key].label}: {format_value(key, c['from'])} in {c['from_year']} to "
                  f"{format_value(key, c['to'])} in {c['to_year']} ({c['change_fmt']}).")
+    if t.get("period_note"):
+        st.warning(t["period_note"] + " Its points are still plotted for reference.")
     st.caption(KPI_BY_KEY[key].description + " Formula: " + KPI_BY_KEY[key].formula + ".")
 
 

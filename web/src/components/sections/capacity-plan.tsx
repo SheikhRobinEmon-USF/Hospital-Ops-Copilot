@@ -63,17 +63,26 @@ export function CapacityPlanner({ variableCostShare = 0.35 }: { variableCostShar
     variable_cost_share: variableCostShare,
   };
   // Malformed text is caught here so both engines (browser and API) never see it.
+  // An empty box is "not entered yet": ask for it rather than send a request that can only fail, or
+  // silently fall back to the reported stay when the analyst chose their own assumption.
   const formError =
-    stayMode === "assumption" && Number.isNaN(input.alos_days)
-      ? "The average stay assumption must be a number of days."
-      : capMode === "planning" && Number.isNaN(input.available_bed_days)
-        ? "Available bed-days must be a number, for example 190000."
-        : null;
-  const deferred = useDeferredValue(input);
+    stayMode === "assumption" && input.alos_days === null
+      ? "Enter the average stay assumption in days, or choose the reported stay."
+      : stayMode === "assumption" && Number.isNaN(input.alos_days)
+        ? "The average stay assumption must be a number of days."
+        : capMode === "planning" && input.available_bed_days === null
+          ? "Enter the available bed-days (a planning input), for example 190000."
+          : capMode === "planning" && Number.isNaN(input.available_bed_days)
+            ? "Available bed-days must be a number, for example 190000."
+            : null;
+  // Defer the validity together with the input: gating on the current input while fetching the deferred
+  // one sent a stale, invalid request for one render after a field became valid.
+  const pending = useDeferredValue({ input, ready: capMode !== null && formError === null });
+  const deferred = pending.input;
   const q = useQuery({
     queryKey: ["capacity", ccn, deferred],
     queryFn: () => api.capacity(ccn, deferred),
-    enabled: capMode !== null && formError === null,
+    enabled: pending.ready && capMode !== null && formError === null,
     // Keep the last result on screen while typing, but never across a hospital or year change.
     placeholderData: (prev, prevQuery) =>
       prev && prevQuery?.queryKey[1] === ccn && (prevQuery.queryKey[2] as CapacityInput).year === year ? prev : undefined,

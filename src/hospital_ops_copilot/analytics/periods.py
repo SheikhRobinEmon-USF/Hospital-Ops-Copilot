@@ -41,7 +41,7 @@ PAIR_TEXT = {
 
 
 def _parse(v) -> date | None:
-    if v is None:
+    if v is None or v != v:  # None, NaN, or pandas NaT (NaT != NaT): a missing date
         return None
     if isinstance(v, datetime):
         return v.date()
