@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, BadgeDollarSign, Info, Sparkles, TrendingUp 
 import { m } from "motion/react";
 
 import { Sparkline } from "@/components/charts/sparkline";
+import { PeriodBadge, PeriodNotice } from "@/components/sections/period";
 import { AnimatedNumber, Card, CardHeader, ErrorState, Pill, Skeleton, StatusBadge } from "@/components/ui/primitives";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Insight, KpiDef, KpiRow } from "@/lib/api";
@@ -32,8 +33,8 @@ export function HospitalHeader() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-        <span>CCN {p.ccn}</span>·<span>Cost report {p.year}</span>·<span>{p.fiscal_period.replace(" to ", " → ")}</span>
-        {!p.full_year_report && <Pill className="text-amber-600 dark:text-amber-400">Partial-year report</Pill>}
+        <span>CCN {p.ccn}</span>·<span>Cost report {p.year}</span>·
+        {p.period ? <PeriodBadge period={p.period} /> : <span>{p.fiscal_period.replace(" to ", " → ")}</span>}
       </div>
       <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">{titleCase(p.name)}</h1>
       <div className="flex flex-wrap gap-1.5">
@@ -50,6 +51,11 @@ export function HospitalHeader() {
           </Pill>
         )}
       </div>
+      {p.period && p.period.status === "incompatible" && (
+        <PeriodNotice>
+          {p.period.flags.map((f) => f.message).join(" ")} This report is excluded from annualized comparisons: dollar opportunities are not annualized and trend changes skip it. Ratio KPIs are still benchmarked.
+        </PeriodNotice>
+      )}
       {p.data_quality_flags.length > 0 && (
         <p className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400">
           <AlertTriangle className="size-3.5" /> Data quality flags: {p.data_quality_flags.join(", ")}. Flagged values are excluded as implausible.

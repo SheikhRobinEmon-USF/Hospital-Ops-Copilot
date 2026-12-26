@@ -43,6 +43,33 @@ export interface HospitalHit {
   latest_year: number;
 }
 
+export interface PeriodFlag {
+  code: string;
+  message: string;
+}
+
+/** Fiscal-period comparability guardrail (analytics/periods.py). */
+export interface PeriodCheck {
+  fy_begin: string | null;
+  fy_end: string | null;
+  period_days: number | null;
+  status: "standard" | "adjusted" | "incompatible";
+  comparable: boolean;
+  flags: PeriodFlag[];
+  annualization_factor: number | null;
+  adjustment: string | null;
+  label: string;
+}
+
+export interface PeerPeriodCheck {
+  subject: PeriodCheck;
+  comparisons: number;
+  passed: number;
+  pass_rate_pct: number | null;
+  failed_by_reason: Partial<Record<"subject_incompatible" | "peer_incompatible" | "nonaligned_window", number>>;
+  note: string;
+}
+
 export interface Profile {
   ccn: string;
   name: string;
@@ -57,6 +84,7 @@ export interface Profile {
   beds: number | null;
   bed_band: string;
   full_year_report: boolean;
+  period: PeriodCheck;
   financials: Record<
     "net_patient_revenue" | "operating_expense" | "net_income" | "total_assets" | "fte" | "discharges" |
       "adjusted_discharges" | "patient_days",
@@ -97,6 +125,7 @@ export interface PeerGroup {
 export interface Benchmark {
   hospital: { ccn: string; name: string; state: string; year: number; beds: number | null; facility_type: string };
   peer_group: PeerGroup;
+  period_check?: PeerPeriodCheck;
   kpis: KpiRow[];
   source: Citation;
 }
@@ -111,6 +140,7 @@ export interface Opportunity {
   impact_type: "cost savings" | "one-time cash release" | "capacity" | "revenue upside";
   formula: string;
   assumptions: string;
+  period_excluded: boolean;
 }
 
 export interface Opportunities {
@@ -118,8 +148,10 @@ export interface Opportunities {
   target: string;
   peer_group: PeerGroup;
   opportunities: Opportunity[];
-  total_recurring_cost_savings_usd: number;
+  total_recurring_cost_savings_usd: number | null;
   total_recurring_cost_savings_fmt: string;
+  period_check: PeriodCheck;
+  period_note: string | null;
   total_note: string;
   caveat: string;
 }
@@ -127,7 +159,9 @@ export interface Opportunities {
 export interface TrendPoint {
   year: number;
   full_year_report: boolean;
-  [key: string]: number | boolean | null;
+  period_status: PeriodCheck["status"];
+  period_days: number | null;
+  [key: string]: number | boolean | string | null;
 }
 
 export interface Trend {
@@ -135,6 +169,8 @@ export interface Trend {
   kpis: string[];
   series: TrendPoint[];
   change: Record<string, { from_year: number; to_year: number; from: number; to: number; change: number; change_fmt: string }>;
+  period_excluded_years: number[];
+  period_note: string | null;
 }
 
 export interface Scenario {
@@ -162,7 +198,7 @@ export interface CapacityMoney {
 
 export interface CapacityPlan {
   hospital: { ccn: string; name: string; year: number };
-  period: { fiscal_period: string; period_days: number; full_year: boolean };
+  period: { fiscal_period: string; period_days: number; full_year: boolean; status: PeriodCheck["status"]; flags: PeriodFlag[] };
   inputs: {
     demand_growth_pct: number;
     alos_days: number;

@@ -5,6 +5,7 @@ import { ChevronDown, Sparkles } from "lucide-react";
 import { m } from "motion/react";
 import { useState } from "react";
 
+import { PeriodNotice } from "@/components/sections/period";
 import { AnimatedNumber, Button, Card, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Opportunity } from "@/lib/api";
@@ -28,6 +29,7 @@ export function Opportunities() {
   const sized = d?.opportunities.filter((o) => o.annual_impact_usd) ?? [];
   const max = Math.max(1, ...sized.map((o) => o.annual_impact_usd ?? 0));
   const cash = sized.filter((o) => o.impact_type === "one-time cash release").reduce((a, o) => a + (o.annual_impact_usd ?? 0), 0);
+  const notAnnualized = d?.period_check ? !d.period_check.comparable : false;
   const upside = sized.filter((o) => o.impact_type === "revenue upside").reduce((a, o) => a + (o.annual_impact_usd ?? 0), 0);
 
   return (
@@ -42,20 +44,24 @@ export function Opportunities() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { label: "Recurring cost savings", value: d?.total_recurring_cost_savings_usd ?? null, hint: d?.total_note, accent: true },
+          { label: "Recurring cost savings", value: d?.total_recurring_cost_savings_usd ?? null, hint: d?.total_note, accent: true, withheld: notAnnualized },
           { label: "One-time cash release", value: d ? cash : null, hint: "From reducing days in accounts receivable to target. Not recurring profit." },
-          { label: "Revenue upside (upper bound)", value: d ? upside : null, hint: "Driven mostly by payer mix and contracts." },
+          { label: "Revenue upside (upper bound)", value: d ? upside : null, hint: "Driven mostly by payer mix and contracts.", withheld: notAnnualized },
         ].map((s) => (
           <Card key={s.label} className={cn("p-5", s.accent && "ring-1 ring-[var(--accent)]/30")}>
             <Tooltip content={s.hint ?? ""}>
               <p className="w-fit cursor-help text-xs text-muted underline decoration-dotted underline-offset-4">{s.label}</p>
             </Tooltip>
-            {q.isPending ? <Skeleton className="mt-2 h-9 w-32" /> : (
+            {q.isPending ? <Skeleton className="mt-2 h-9 w-32" /> : s.withheld ? (
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-muted">Not annualized</p>
+            ) : (
               <AnimatedNumber value={s.value} format={(v) => usd(v)} className={cn("mt-1 block text-3xl font-semibold tracking-tight", s.accent && "text-gradient")} />
             )}
           </Card>
         ))}
       </div>
+
+      {d?.period_note && <PeriodNotice tone={notAnnualized ? "warn" : "info"}>{d.period_note}</PeriodNotice>}
 
       <Card className="p-5">
         {q.isPending ? (
@@ -95,7 +101,7 @@ function OpportunityRow({ o, max, index, onAsk }: { o: Opportunity; max: number;
             )}
           </div>
           <div className="text-right">
-            <p className="tabular text-sm font-semibold">{o.annual_impact_usd ? o.annual_impact_fmt : "Capacity"}</p>
+            <p className="tabular text-sm font-semibold">{o.annual_impact_usd ? o.annual_impact_fmt : o.period_excluded ? "Not annualized" : "Capacity"}</p>
             <p className="text-[11px] text-muted">{style.label}</p>
           </div>
           <ChevronDown className={cn("hidden size-4 text-muted transition md:block", open && "rotate-180")} />

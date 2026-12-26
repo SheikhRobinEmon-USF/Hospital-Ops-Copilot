@@ -194,6 +194,20 @@ def build_fixtures(store: DataStore, seed: int = 7, n_random: int = 30) -> dict:
     for ccn in [*picks[:6], "330013"]:
         for dims in PEER_PRESETS:
             add("benchmark", {"ccn": ccn, "year": None, "peerDims": dims}, lambda c=ccn, d=dims: bm.benchmark(store, c, None, d))
+    # Fiscal-period guardrail: real reports with short, long, 52/53-week and off-grid periods.
+    odd: dict[str, list] = {"incompatible": [], "adjusted": []}
+    for r in store.df.sort_values(["ccn", "year"]).itertuples():
+        st = bm.report_period(pd.Series({"fy_begin": r.fy_begin, "fy_end": r.fy_end}))["status"]
+        if st in odd and len(odd[st]) < (8 if st == "incompatible" else 6):
+            odd[st].append((r.ccn, int(r.year)))
+    for ccn, year in odd["incompatible"] + odd["adjusted"]:
+        add("profile", {"ccn": ccn, "year": year}, lambda c=ccn, y=year: _profile(store, c, y))
+        add("benchmark", {"ccn": ccn, "year": year, "peerDims": DEFAULT_DIMS},
+            lambda c=ccn, y=year: bm.benchmark(store, c, y, DEFAULT_DIMS))
+        add("opportunities", {"ccn": ccn, "year": year, "peerDims": DEFAULT_DIMS, "target": "median"},
+            lambda c=ccn, y=year: bm.opportunities(store, c, y, DEFAULT_DIMS, target="median"))
+        add("trend", {"ccn": ccn, "kpis": HEADLINE, "peerDims": DEFAULT_DIMS},
+            lambda c=ccn: bm.trend(store, c, HEADLINE, DEFAULT_DIMS))
     # Capacity-constrained volume planning: reported capacity, planning inputs, stay assumptions and errors.
     for i, ccn in enumerate([*picks[:12], "330013"]):
         for args in ({"demand_growth_pct": [0, 15, -10, 7.5][i % 4], "alos_days": None, "available_bed_days": None,
@@ -236,6 +250,10 @@ def build_fixtures(store: DataStore, seed: int = 7, n_random: int = 30) -> dict:
         add("docs", {"query": q}, lambda q=q: [h.to_dict() for h in retriever.search(q, k=3)])
     for q, ccn in QUESTIONS:
         add("ask", {"question": q, "ccn": ccn}, lambda q=q, c=ccn: _final(store, retriever, q, c))
+    # The offline analyst on reports the period guardrail changes (latest report not comparable).
+    for ccn in ("400128", "294010"):
+        for q in ("What are our biggest savings opportunities?", "How has our operating margin trended?"):
+            add("ask", {"question": q, "ccn": ccn}, lambda q=q, c=ccn: _final(store, retriever, q, c))
     return {"version": FORMAT_VERSION, "cases": cases}
 
 

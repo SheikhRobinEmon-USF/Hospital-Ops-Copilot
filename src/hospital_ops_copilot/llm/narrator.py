@@ -251,17 +251,27 @@ class OfflineRouter:
         lines = [f"**{d['hospital']['name']}** ({d['hospital']['year']}), gaps to the {d['target']} of "
                  f"{d['peer_group']['n_hospitals']} peers ({d['peer_group']['definition']}):", ""]
         for o in d["opportunities"]:
-            impact = o["annual_impact_fmt"] if o["annual_impact_usd"] is not None else o["assumptions"].split(". ")[0]
+            impact = (o["annual_impact_fmt"] if o["annual_impact_usd"] is not None or o.get("period_excluded")
+                      else o["assumptions"].split(". ")[0])
             lines.append(f"- {o['area']}: {o['current']} vs target {o['target']}, {impact} ({o['impact_type']}).")
-        lines += ["", f"Estimated recurring cost savings: {d['total_recurring_cost_savings_fmt']} a year "
-                      "(labor gaps are part of the unit-cost gap, so they are not added).", d["caveat"]]
+        if d.get("total_recurring_cost_savings_usd") is None and d.get("period_note"):
+            lines += ["", d["period_note"], d["caveat"]]
+        else:
+            lines += ["", f"Estimated recurring cost savings: {d['total_recurring_cost_savings_fmt']} a year "
+                          "(labor gaps are part of the unit-cost gap, so they are not added).", d["caveat"]]
+            if d.get("period_note"):
+                lines.append(d["period_note"])
         return "\n".join(lines)
 
     def _trend(self, r: ToolResult) -> str:
         if (e := self._err(r)):
             return e
         d = r.data
-        lines = [f"**{d['hospital']['name']}**, {d['series'][0]['year']} to {d['series'][-1]['year']}:", ""]
+        span = f"{d['series'][0]['year']} to {d['series'][-1]['year']}"
+        ch = next(iter(d["change"].values()), None)
+        if d.get("period_excluded_years") and ch:
+            span = f"{ch['from_year']} to {ch['to_year']} (comparable reports)"
+        lines = [f"**{d['hospital']['name']}**, {span}:", ""]
         from ..analytics.kpis import format_value
         for k in d["kpis"]:
             c = d["change"].get(k)
@@ -273,6 +283,8 @@ class OfflineRouter:
         partial = [str(p["year"]) for p in d["series"] if not p["full_year_report"]]
         if partial:
             lines.append(f"Partial-year reports: {', '.join(partial)}.")
+        if d.get("period_note"):
+            lines.append(d["period_note"])
         return "\n".join(lines)
 
     def _scenario(self, r: ToolResult) -> str:

@@ -1,4 +1,4 @@
-"""Command line interface: ``hoc download | build | index | ask | api | ui | eval``."""
+"""Command line interface: ``hoc download | build | index | ask | api | ui | export-web | period-report | eval``."""
 
 from __future__ import annotations
 
@@ -42,6 +42,9 @@ def main(argv: list[str] | None = None) -> int:
     w = sub.add_parser("export-web", help="Export data for the in-browser public demo")
     w.add_argument("--out", default="web/public/data")
     w.add_argument("--fixtures", help="Also write parity fixtures to this path (for web tests)")
+
+    pr = sub.add_parser("period-report", help="Fiscal-period comparability KPI for a year")
+    pr.add_argument("--year", type=int, nargs="*", help="Years (default: latest)")
 
     e = sub.add_parser("eval", help="Run evaluations")
     e.add_argument("suite", choices=["retrieval", "agent", "rescore", "report"])
@@ -100,6 +103,12 @@ def main(argv: list[str] | None = None) -> int:
         summary = export_web(Path(args.out), pd.read_parquet(get_settings().kpi_path),
                              Path(args.fixtures) if args.fixtures else None)
         print(json.dumps(summary))
+    elif args.cmd == "period-report":
+        from .analytics.benchmark import period_report
+        from .analytics.store import DataStore
+        store = DataStore()
+        for y in args.year or [None]:
+            print(json.dumps(period_report(store, y)))
     elif args.cmd == "eval":
         root = Path(__file__).resolve().parents[2]
         sys.path.insert(0, str(root))

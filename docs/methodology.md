@@ -36,7 +36,8 @@ dimension with that in mind.
    example after a change of ownership), the copilot keeps the report with the longest reporting
    period, then the latest end date.
 2. Reports covering fewer than 300 days are flagged `partial_year`. They are shown for the
-   hospital itself but excluded from every peer group.
+   hospital itself but excluded from every peer group. Separately, every report gets a fiscal-period
+   status (see [Fiscal-period comparability](#fiscal-period-comparability)).
 3. KPI values outside a plausible range (for example an operating margin below -200% or an
    occupancy rate above 150%) are treated as reporting errors. The value is set to missing and the
    KPI name is recorded in the report's data quality flags.
@@ -121,6 +122,9 @@ None of these estimates adjust for case mix, teaching status, or service lines. 
 centers, trauma centers, and transplant programs have structurally higher costs per case than
 community peers.
 
+Dollar figures are annualized (x 365 / period days) only for reports with a comparable fiscal
+period. For other reports they are withheld; see [Fiscal-period comparability](#fiscal-period-comparability).
+
 ## What-if scenarios
 
 The scenario tool projects the operating margin from five levers:
@@ -191,8 +195,61 @@ reads as a volume loss, which is a prompt to check the input against the baselin
 ## Trends
 
 Trends show each KPI for every available year next to that year's peer median, plus the change
-from the first to the last year. Percentage KPIs change in percentage points; other KPIs change in
-percent.
+from the first to the last comparable year. Percentage KPIs change in percentage points; other KPIs
+change in percent. Years whose report period is not comparable are still plotted, marked with an
+asterisk, and left out of the change.
+
+## Fiscal-period comparability
+
+A cost report covers the hospital's own fiscal year, and some reports cover far less or far more
+than a year: new providers, changes of ownership, terminations, and changes of fiscal year end.
+Annualizing a 4-month report, or comparing two reports that cover mostly different months, can
+mislead. The guardrail (`analytics/periods.py`, ported to the browser in `web/src/engine/periods.ts`)
+classifies every report:
+
+| Status | Rule | Treatment |
+|---|---|---|
+| Standard | Exactly 12 calendar months (end = begin + 12 months - 1 day) | Compared as before; annual figures x 365 / period days |
+| Adjusted | A 52/53-week year (364 or 371 days), or a 365/366-day window off the calendar-month grid | Compared, with the documented adjustment: annual figures x 365 / period days |
+| Not comparable | Missing, unreadable or reversed dates, or any other length | Excluded from annualized comparisons |
+
+Every view shows the fiscal start and end dates, the number of days, and the status. A report that
+is not comparable is excluded from these annualized comparisons:
+
+- Opportunity sizing: annual dollar figures (unit cost, staffing, contract labor, revenue yield) and
+  the recurring total are withheld and marked "not annualized". The KPI gaps are still shown. The
+  one-time A/R cash release uses daily revenue for the report's own period, so it is kept, and freed
+  bed days are stated for the report's period instead of a year.
+- Trends: the first-to-last change uses comparable reports only, and names the years it skipped.
+- Capacity planning: a note says the volumes and capacity are for the report's own period.
+
+Benchmark KPIs are ratios (per discharge, per day, or shares), so peer groups keep their existing
+membership: full-year reports of at least 300 days. The benchmark instead reports a period check:
+how many of the subject-vs-peer comparisons pass. A comparison passes when both periods are
+comparable and the two windows overlap for at least half of the shorter period. For example, a
+January-December report and a July-June report that starts in the same year overlap for 184 days
+and pass. A January-December report and an October-September report overlap for 92 days and do not.
+
+Measured on the full dataset (`hoc period-report --year 2021 2022 2023 2024`), each report against
+every hospital in its default peer group:
+
+| Year | Reports | Not standard | Benchmark comparisons | Pass the period check |
+|---|---|---|---|---|
+| 2021 | 5,984 | 2.5% | 5,068,373 | 81.5% |
+| 2022 | 6,004 | 2.6% | 5,145,214 | 81.6% |
+| 2023 | 6,046 | 4.1% | 5,080,562 | 80.3% |
+| 2024 | 6,026 | 4.2% | 5,005,055 | 80.5% |
+
+Most comparisons that fail do so because the windows are not aligned (different fiscal year ends),
+not because a report is short. That is expected for ratio KPIs, which is why the check is reported
+rather than enforced on peer groups.
+
+Tests: 21 deliberately incompatible periods (`tests/fixtures/period_cases.json`) are all flagged by
+both engines, along with standard, adjusted and pairwise boundary cases. Reports that cover exactly
+12 calendar months reproduce the earlier results exactly: opportunity dollars, benchmark values,
+peer medians, percentiles and trend changes (`tests/fixtures/period_standard_golden.json`). Across
+the 691 browser parity cases recorded before the change, the only outputs that changed are those of
+the two hospitals whose latest report is not comparable.
 
 ## Limitations
 

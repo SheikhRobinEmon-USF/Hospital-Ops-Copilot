@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
+import { PeriodNotice } from "@/components/sections/period";
 import { Card, ErrorState, Skeleton } from "@/components/ui/primitives";
 import { useKpiDefs, useTrend } from "@/lib/queries";
 import { cn, formatKpi } from "@/lib/utils";
@@ -18,7 +19,7 @@ export function Trends() {
   const trend = useTrend(KEYS);
   const def = defs.data?.find((d) => d.key === kpi);
   if (trend.isError) return <ErrorState title="Could not load trends" detail={String(trend.error)} />;
-  const data = (trend.data?.series ?? []).map((p) => ({ year: `FY${String(p.year).slice(2)}`, hospital: p[kpi] as number | null, peer: p[`${kpi}_peer_median`] as number | null }));
+  const data = (trend.data?.series ?? []).map((p) => ({ year: `FY${String(p.year).slice(2)}${p.period_status && p.period_status !== "standard" ? "*" : ""}`, hospital: p[kpi] as number | null, peer: p[`${kpi}_peer_median`] as number | null }));
   const change = trend.data?.change[kpi];
 
   return (
@@ -59,6 +60,14 @@ export function Trends() {
           <span className="flex items-center gap-1.5"><span className="h-0.5 w-5 rounded bg-[var(--accent)]" />This hospital</span>
           <span className="flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-[var(--chart-2)]" />Peer median</span>
         </div>
+        {trend.data?.period_note && (
+          <div className="mt-3">
+            <PeriodNotice>* {trend.data.period_note} Its points are still plotted for reference.</PeriodNotice>
+          </div>
+        )}
+        {trend.data?.series.some((p) => p.period_status === "adjusted") && (
+          <p className="mt-2 text-xs text-muted">* Adjusted period (52/53-week or off-calendar year): compared, with annual figures scaled by 365 / period days.</p>
+        )}
         {def && <p className="mt-4 text-xs leading-relaxed text-muted">{def.description} <span className="font-mono text-[11px]">{def.formula}</span></p>}
       </Card>
     </div>

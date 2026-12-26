@@ -102,6 +102,8 @@ def _view_profile(d: dict) -> dict:
             "net_income": format_usd(f["net_income"]), "fte": f["fte"] and round(f["fte"]),
             "discharges": f["discharges"] and round(f["discharges"]),
             "kpis": {KPI_BY_KEY[k].label: v for k, v in d["kpis_formatted"].items() if v != "n/a"},
+            "reporting_period": (f"{d['period']['label']}, {d['period']['period_days']} days"
+                                 + "".join(f". {f['message']}" for f in d["period"]["flags"])) if d.get("period") else None,
             "data_quality_flags": d["data_quality_flags"]}
 
 
@@ -120,6 +122,7 @@ def _view_opps(d: dict) -> dict:
                                "annual_impact": o["annual_impact_fmt"], "type": o["impact_type"],
                                "note": o["assumptions"]} for o in d["opportunities"]],
             "total_recurring_cost_savings": d["total_recurring_cost_savings_fmt"],
+            "period_note": d.get("period_note"),
             "caveat": d["caveat"]}
 
 
@@ -132,7 +135,8 @@ def _view_trend(d: dict) -> dict:
             row[KPI_BY_KEY[k].label] = f"{format_value(k, p.get(k))} (peer median {format_value(k, p.get(k + '_peer_median'))})"
         rows.append(row)
     changes = {KPI_BY_KEY[k].label: v["change_fmt"] for k, v in d["change"].items()}
-    return {"hospital": d["hospital"]["name"], "by_year": rows, "change_first_to_last_year": changes}
+    return {"hospital": d["hospital"]["name"], "by_year": rows, "change_first_to_last_year": changes,
+            "period_note": d.get("period_note")}
 
 
 def _view_scenario(d: dict) -> dict:
