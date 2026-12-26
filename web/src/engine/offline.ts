@@ -434,7 +434,9 @@ export function toolSummary(tr: ToolResult): string {
   switch (tr.name) {
     case "search_hospitals": return `${d.length} match(es)` + (d.length ? `: ${title(d[0].name)}` : "");
     case "benchmark_hospital": return `${d.kpis.length} KPIs vs ${d.peer_group.n_hospitals} peers`;
-    case "find_opportunities": return `${d.opportunities.length} opportunities, ${d.total_recurring_cost_savings_fmt} recurring`;
+    case "find_opportunities":
+      if (d.total_recurring_cost_savings_usd === null) return `${d.opportunities.length} opportunities, dollars not annualized (report period)`;
+      return `${d.opportunities.length} opportunities, ${d.total_recurring_cost_savings_fmt} recurring`;
     case "get_trend": return `${d.series.length} years`;
     case "run_scenario": return `margin ${d.baseline.operating_margin_fmt} to ${d.scenario.operating_margin_fmt}`;
     case "rank_hospitals": return `top ${d.results.length} of ${d.hospitals_considered}`;

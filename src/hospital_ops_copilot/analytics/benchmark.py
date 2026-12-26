@@ -299,10 +299,12 @@ def opportunities(store: DataStore, ccn: str, year: int | None = None, peer_dims
         out.append(Opportunity(
             "Length of stay", "alos", format_value("alos", v), format_value("alos", t), None, "capacity",
             "(current - target ALOS) x discharges = bed days freed",
-            (f"Frees about {freed_days * annualize:,.0f} bed days a year" if annualize is not None
-             else f"Frees about {freed_days:,.0f} bed days over this {period:,.0f}-day report")
-            + f" (about {freed_days / period:,.1f} beds of daily capacity). "
-            "Not case-mix adjusted; value depends on whether freed beds are refilled."))
+            (f"Frees about {freed_days * annualize:,.0f} bed days a year"
+             f" (about {freed_days / period:,.1f} beds of daily capacity). " if annualize is not None
+             else f"Frees about {freed_days:,.0f} bed days over this {period:,.0f}-day report"
+             f" (about {freed_days / period:,.1f} beds of daily capacity). " if (rp["period_days"] or 0) > 0
+             else f"Frees about {freed_days:,.0f} bed days over this report (its length is unknown). ")
+            + "Not case-mix adjusted; value depends on whether freed beds are refilled."))
 
     v, t = _clean(r["npr_per_adj_discharge"]), tgt("npr_per_adj_discharge", higher_better=True)
     if v and t and adj and v < t:
@@ -379,7 +381,9 @@ def trend(store: DataStore, ccn: str, kpis: list[str] | None = None, peer_dims: 
     return {"hospital": {"ccn": r0["ccn"], "name": r0["name"]}, "kpis": keys, "series": series,
             "change": changes, "period_excluded_years": excluded_years,
             "period_note": (f"Change excludes {', '.join(map(str, excluded_years))}: the report period is not "
-                            "comparable (not a full year or not readable)." if excluded_years else None), "source": source_citation(r0, sorted({f for k in keys for f in KPI_BY_KEY[k].fields}))}
+                            "comparable (shorter or longer than a year, or dates unreadable)."
+                            if excluded_years else None),
+            "source": source_citation(r0, sorted({f for k in keys for f in KPI_BY_KEY[k].fields}))}
 
 
 def scenario(store: DataStore, ccn: str, year: int | None = None, volume_change_pct: float = 0.0,
@@ -541,7 +545,8 @@ def capacity_plan(store: DataStore, ccn: str, year: int | None = None, demand_gr
     out = capacity_math(_clean(r["ap_days"]), _clean(r["ap_discharges"]), demand_growth_pct, alos_days, cap,
                         _clean(r["net_patient_revenue"]), _clean(r["operating_expense"]),
                         _clean(r["inpatient_charges"]), _clean(r["total_charges"]), variable_cost_share)
-    period = int(r["period_days"])
+    rp = report_period(r)
+    period = rp["period_days"]
     notes = ["Annual planning arithmetic on reported totals: it does not forecast arrivals, set discharge timing or "
              "prescribe clinical staffing. Not adjusted for case mix, seasonality or daily peaks."]
     if basis == "reported":
@@ -549,10 +554,10 @@ def capacity_plan(store: DataStore, ccn: str, year: int | None = None, demand_gr
                      "It is a reported figure, not a verified count of staffed beds.")
     else:
         notes.append("Capacity is a planning input you supplied, not a reported figure.")
-    rp = report_period(r)
     if rp["status"] != "standard":
-        notes.append(f"{rp['label']}: this report covers {period} days, not 12 calendar months; "
-                     "all volumes and capacity are for that period.")
+        covers = f"covers {period} days" if (period or 0) > 0 else "has no usable fiscal dates"
+        notes.append(f"{rp['label']}: this report {covers}, not 12 calendar months; "
+                     "all volumes and capacity are for the report's own period.")
     if out["financial"]:
         notes.append("Only the feasible volume is priced. Revenue changes by the feasible discharge change x the "
                      "inpatient share of charges; operating expense moves with volume at the variable cost share (the "
