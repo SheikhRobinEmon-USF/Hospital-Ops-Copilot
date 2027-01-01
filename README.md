@@ -29,6 +29,10 @@ Data covers 6,264 Medicare-certified hospitals, cost report years 2021 to 2024.
 - What-if scenarios for volume, payment rate, operating expense and labor cost.
 - Capacity-constrained volume planning: demand growth is capped at the available bed-days, and only
   the volume that fits is priced ([method](docs/methodology.md#capacity-constrained-volume-planning)).
+- Break-even volume: the inpatient discharges needed to reach a target operating margin, compared
+  with what the reported beds allow. Revenue and cost per discharge and fixed costs can be replaced
+  by explicit assumptions; when a discharge adds no contribution at the target, the result says so
+  instead of showing a number ([method](docs/methodology.md#break-even-volume)).
 - A fiscal-period check. Reports that do not cover a comparable 12 months are flagged, and are left
   out of annualized dollar figures and trend changes unless a documented 52/53-week adjustment
   applies ([method](docs/methodology.md#fiscal-period-comparability)).
@@ -162,7 +166,7 @@ curl -X POST localhost:8000/ask -H "content-type: application/json" -d '{"questi
 ```
 
 Endpoints: `/health`, `/models`, `/kpis`, `/hospitals/search`, `/hospitals/{ccn}`, `/hospitals/{ccn}/benchmark`,
-`/hospitals/{ccn}/opportunities`, `/hospitals/{ccn}/trend`, `/hospitals/{ccn}/scenario`, `/hospitals/{ccn}/capacity`,
+`/hospitals/{ccn}/opportunities`, `/hospitals/{ccn}/trend`, `/hospitals/{ccn}/scenario`, `/hospitals/{ccn}/capacity`, `/hospitals/{ccn}/breakeven`,
 `/hospitals/{ccn}/insights`, `/rankings/{kpi}`, `/ask`, and `/ask/stream` (server-sent events).
 
 ## Screens

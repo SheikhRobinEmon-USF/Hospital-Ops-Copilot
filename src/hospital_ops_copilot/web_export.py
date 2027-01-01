@@ -225,6 +225,31 @@ def build_fixtures(store: DataStore, seed: int = 7, n_random: int = 30) -> dict:
         add("capacity", a, lambda a=a: bm.capacity_plan(store, a["ccn"], None, a["demand_growth_pct"], a["alos_days"],
                                                        a["available_bed_days"], a["use_reported_capacity"],
                                                        a["variable_cost_share"]))
+    # Break-even volume: report-derived and assumed per-discharge figures, capacity bases and errors.
+    for i, ccn in enumerate([*picks[:12], "330013", "400128"]):
+        for args in ({"target_margin_pct": [0, 3, -5, 10][i % 4], "variable_cost_share": 0.35, "revenue_per_discharge": None,
+                      "variable_cost_per_discharge": None, "fixed_costs": None, "alos_days": None,
+                      "available_bed_days": None, "use_reported_capacity": True},
+                     {"target_margin_pct": 2.5, "variable_cost_share": 0.5, "revenue_per_discharge": [None, 18_000.0][i % 2],
+                      "variable_cost_per_discharge": [None, 7_500.0][i % 2], "fixed_costs": [None, None, 4.0e7][i % 3],
+                      "alos_days": [None, 4.5][i % 2], "available_bed_days": 30_000 + 2_000 * i,
+                      "use_reported_capacity": False}):
+            a = {"ccn": ccn, "year": None, **args}
+            add("breakeven", a, lambda a=a: bm.breakeven_plan(store, a["ccn"], None, a["target_margin_pct"],
+                                                             a["variable_cost_share"], a["revenue_per_discharge"],
+                                                             a["variable_cost_per_discharge"], a["fixed_costs"],
+                                                             a["alos_days"], a["available_bed_days"],
+                                                             a["use_reported_capacity"]))
+    for bad in ({"target_margin_pct": 100}, {"revenue_per_discharge": -1.0}, {"use_reported_capacity": False,
+                                                                             "available_bed_days": 0}):
+        a = {"ccn": DEFAULT_CCN, "year": None, "target_margin_pct": 0, "variable_cost_share": 0.35,
+             "revenue_per_discharge": None, "variable_cost_per_discharge": None, "fixed_costs": None, "alos_days": None,
+             "available_bed_days": None, "use_reported_capacity": True, **bad}
+        add("breakeven", a, lambda a=a: bm.breakeven_plan(store, a["ccn"], None, a["target_margin_pct"],
+                                                         a["variable_cost_share"], a["revenue_per_discharge"],
+                                                         a["variable_cost_per_discharge"], a["fixed_costs"],
+                                                         a["alos_days"], a["available_bed_days"],
+                                                         a["use_reported_capacity"]))
     add("profile", {"ccn": "999999", "year": None}, lambda: _profile(store, "999999", None))
     for lv in ({"volume_change_pct": -100.0}, {"rate_change_pct": -150.0}, {"volume_change_pct": -99.5}):
         args = {"ccn": DEFAULT_CCN, "year": None, "volume_change_pct": 0, "rate_change_pct": 0, "opex_change_pct": 0,

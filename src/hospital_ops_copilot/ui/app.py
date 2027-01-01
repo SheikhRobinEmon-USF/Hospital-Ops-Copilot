@@ -217,6 +217,24 @@ def scenario_tab(ccn: str, year: int) -> None:
     m[2].metric("Net patient revenue", format_usd(s["scenario"]["net_patient_revenue"]))
     st.caption("Model: " + s["formula"] + ". Baseline margin " + s["baseline"]["operating_margin_fmt"] + ".")
 
+    st.subheader("Break-even volume")
+    target = st.slider("Target operating margin %", -10.0, 15.0, 0.0, 0.5)
+    try:
+        be = bm.breakeven_plan(store(), ccn, year, target, var)
+    except (bm.NotFoundError, bm.InvalidInputError) as e:
+        st.info(str(e))
+        return
+    req, cap, gap = be["required_discharges"], be["capacity_discharges"], be["gap_to_capacity"]
+    b = st.columns(3)
+    b[0].metric("Discharges needed", "None" if req is None else f"{req:,.0f}",
+                None if req is None else f"{be['change_from_baseline']:+,.0f} vs now")
+    b[1].metric("Capacity (discharges)", "n/a" if cap is None else f"{cap:,.0f}")
+    b[2].metric("Above capacity" if (gap or 0) > 0 else "Headroom", "n/a" if gap is None else f"{abs(gap):,.0f}")
+    a = be["assumptions"]
+    st.caption(f"Revenue per discharge ${a['revenue_per_discharge']:,.0f}, variable cost per discharge "
+               f"${a['variable_cost_per_discharge']:,.0f}, fixed costs {format_usd(a['fixed_costs'])}. "
+               + " ".join(be["notes"]))
+
 
 def market_tab(year: int) -> None:
     c = st.columns(5)

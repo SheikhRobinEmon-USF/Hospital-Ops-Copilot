@@ -191,6 +191,59 @@ An unconstrained projection would overstate the operating income gain by about $
 capacity input below the days the hospital already delivered (for example 85% of the reported figure)
 reads as a volume loss, which is a prompt to check the input against the baseline.
 
+## Break-even volume
+
+The What-if volume lever asks what a volume change does to the margin. Break-even volume asks the reverse:
+how many adult and pediatric inpatient discharges a hospital needs to reach a target operating margin,
+and whether its beds allow that many.
+
+Revenue and expense are split into a part that moves with discharges and a part that does not:
+
+```
+revenue(D) = other revenue + D x revenue per discharge
+expense(D) = fixed costs   + D x variable cost per discharge
+
+required discharges = (fixed costs - other revenue x (1 - target)) / (revenue per discharge x (1 - target) - variable cost per discharge)
+capacity            = available bed-days / average stay
+```
+
+By default the per-discharge figures come from the report, on the same basis the capacity plan uses to
+price volume: revenue per discharge is net patient revenue times the inpatient share of charges divided
+by discharges, and variable cost per discharge is the What-if variable cost share times operating
+expense times the same share divided by discharges. Fixed costs are the rest of operating expense, and
+"other revenue" is the rest of net patient revenue (mostly outpatient). Each of the three can be
+replaced by an explicit assumption, and the result labels which figures are assumptions.
+
+The denominator is the contribution of one discharge at the target margin. If it is zero or negative,
+more volume cannot reach the target and no discharge count is shown ("not reachable through volume").
+Other results: "target met at current volume", "reachable within capacity", and "needs more volume
+than capacity allows". Capacity is the reported bed days available divided by the report's average
+stay, or a planning input.
+
+Test cases: `tests/fixtures/breakeven_cases.json` (30 cases, expectations computed with exact
+fractions), run against both engines, plus plan-level parity cases on real reports.
+
+Worked example (public data): Albany Medical Center Hospital (CCN 330013), 2024 cost report. Net
+patient revenue $1.26B, operating expense $1.43B, operating margin -13.1%, 34,542 discharges,
+inpatient share of charges 62.1%. With a 35% variable cost share:
+
+| | Value |
+| --- | --- |
+| Revenue per discharge | $22,682 |
+| Variable cost per discharge | $8,979 |
+| Fixed costs | $1.12B |
+| Other revenue | $478.0M |
+| Break-even discharges (0% margin) | 46,601 |
+| Capacity (203,862 bed-days / 5.26-day stay) | 38,766 |
+| Above capacity | 7,835 |
+
+So at this cost structure, volume alone cannot bring the hospital to break-even within its reported
+beds; the gap would need price, cost or length-of-stay changes. A 3% target needs 50,137 discharges.
+
+Limits: per-discharge figures are averages for the whole hospital, not the marginal economics of a
+service line; there is no case-mix adjustment; and the split between fixed and variable cost is an
+assumption (the variable cost share), not something the cost report measures.
+
 ## Trends
 
 Trends show each KPI for every available year next to that year's peer median, plus the change
