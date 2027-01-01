@@ -626,6 +626,163 @@ export function capacityPlan(
   };
 }
 
+/* --------------------------------------------------------------------- break-even volume */
+
+export type BreakevenStatus = "met" | "reachable" | "above_capacity" | "no_contribution";
+
+/** Port of benchmark.breakeven_math: inpatient discharges needed to reach a target operating margin. */
+export function breakevenMath(
+  baselineDischarges: number | null | undefined,
+  npr: number | null | undefined,
+  opex: number | null | undefined,
+  revenuePerDischarge: number | null | undefined,
+  variableCostPerDischarge: number | null | undefined,
+  targetMarginPct: number | null | undefined = 0,
+  fixedCosts: number | null = null,
+  capacityDischarges: number | null = null,
+) {
+  if (!positive(baselineDischarges)) throw new NotFoundError("This report has no adult and pediatric discharges, so break-even volume cannot be computed.");
+  if (!(positive(npr) && positive(opex))) throw new NotFoundError("Net patient revenue or operating expense is missing for this report.");
+  if (!finite(targetMarginPct) || !(targetMarginPct > -100 && targetMarginPct < 100))
+    throw new InvalidInputError("Target operating margin must be a number above -100% and below 100%.");
+  if (!(finite(revenuePerDischarge) && revenuePerDischarge >= 0)) throw new InvalidInputError("Revenue per discharge must be a number of at least 0.");
+  if (!(finite(variableCostPerDischarge) && variableCostPerDischarge >= 0)) throw new InvalidInputError("Variable cost per discharge must be a number of at least 0.");
+  if (fixedCosts !== null && !(finite(fixedCosts) && fixedCosts >= 0)) throw new InvalidInputError("Fixed costs must be a number of at least 0.");
+  if (capacityDischarges !== null && !positive(capacityDischarges)) throw new InvalidInputError("Capacity must be a number of discharges above 0.");
+
+  const d0 = baselineDischarges;
+  const m = targetMarginPct / 100.0;
+  const otherRevenue = npr - d0 * revenuePerDischarge;
+  const fixed = fixedCosts === null ? opex - d0 * variableCostPerDischarge : fixedCosts;
+  const baseRev = otherRevenue + d0 * revenuePerDischarge;
+  const baseExp = fixed + d0 * variableCostPerDischarge;
+  const baseMargin = baseRev > 0 ? (baseRev - baseExp) / baseRev : null;
+  const met = baseMargin !== null && baseMargin >= m;
+  const contribution = revenuePerDischarge - variableCostPerDischarge;
+  const contributionAtTarget = revenuePerDischarge * (1 - m) - variableCostPerDischarge;
+  const required = contributionAtTarget > 0 ? Math.max(0.0, (fixed - otherRevenue * (1 - m)) / contributionAtTarget) : null;
+  let status: BreakevenStatus = required !== null ? (met ? "met" : "reachable") : met ? "met" : "no_contribution";
+  const cap = capacityDischarges;
+  const gap = required !== null && cap !== null ? required - cap : null;
+  if (status === "reachable" && gap !== null && cap !== null && gap > cap * FIT_TOLERANCE) status = "above_capacity";
+  return {
+    status,
+    target_margin_pct: targetMarginPct,
+    baseline: { discharges: d0, net_patient_revenue: baseRev, operating_expense: baseExp, operating_margin: baseMargin, operating_margin_fmt: "" },
+    assumptions: {
+      revenue_per_discharge: revenuePerDischarge,
+      variable_cost_per_discharge: variableCostPerDischarge,
+      fixed_costs: fixed,
+      other_revenue: otherRevenue,
+    },
+    contribution_per_discharge: contribution,
+    contribution_at_target: contributionAtTarget,
+    required_discharges: required,
+    change_from_baseline: required === null ? null : required - d0,
+    change_from_baseline_pct: required === null ? null : (required / d0 - 1) * 100,
+    capacity_discharges: cap,
+    gap_to_capacity: gap,
+  };
+}
+
+const BREAKEVEN_NOTES: Record<BreakevenStatus, string> = {
+  met: "The report already meets the target margin at its reported volume.",
+  reachable: "The target is reachable within capacity at the assumed revenue and cost per discharge.",
+  above_capacity: "The required volume is more than the capacity allows at the assumed average stay.",
+  no_contribution:
+    "At the target margin, a discharge does not add enough revenue to cover its variable cost, so more volume cannot reach the target. Change the price, cost or target assumption.",
+};
+
+/** Port of benchmark.breakeven_plan. */
+export function breakevenPlan(
+  ds: Dataset,
+  ccn: string,
+  year?: number | null,
+  targetMarginPct: number | null = 0,
+  variableCostShare = 0.35,
+  revenuePerDischarge: number | null = null,
+  variableCostPerDischarge: number | null = null,
+  fixedCosts: number | null = null,
+  alosDays: number | null = null,
+  availableBedDays: number | null = null,
+  useReportedCapacity = true,
+) {
+  const r = mustRow(ds, ccn, year);
+  const npr = num(r, "net_patient_revenue");
+  const opex = num(r, "operating_expense");
+  const d0 = num(r, "ap_discharges");
+  const days = num(r, "ap_days");
+  const ip = num(r, "inpatient_charges");
+  const tot = num(r, "total_charges");
+  if (!(finite(variableCostShare) && variableCostShare >= 0 && variableCostShare <= 1))
+    throw new InvalidInputError("Variable cost share must be between 0 and 1.");
+  if (alosDays !== null && !(positive(alosDays) && alosDays <= 365))
+    throw new InvalidInputError("Average length of stay must be above 0 and at most 365 days.");
+
+  const share = positive(ip) && positive(tot) && ip <= tot ? ip / tot : null;
+  const derived = positive(d0) && positive(npr) && positive(opex) && share !== null;
+  if ((revenuePerDischarge === null || variableCostPerDischarge === null) && !derived)
+    throw new NotFoundError(
+      "This report is missing discharges, revenue, expense or charges, so revenue and cost per discharge cannot be derived. Enter them as assumptions.",
+    );
+  const rpdBasis = revenuePerDischarge !== null ? "assumption" : "report";
+  const vcdBasis = variableCostPerDischarge !== null ? "assumption" : "report";
+  const rpd = revenuePerDischarge ?? ((npr as number) * (share as number)) / (d0 as number);
+  const vcd = variableCostPerDischarge ?? (variableCostShare * (opex as number) * (share as number)) / (d0 as number);
+
+  let capDays: number | null;
+  let capBasis: "reported" | "planning_input";
+  if (useReportedCapacity) {
+    capDays = num(r, "ap_bed_days_available");
+    capBasis = "reported";
+  } else {
+    capDays = availableBedDays;
+    capBasis = "planning_input";
+  }
+  if (capDays !== null && !positive(capDays)) throw new InvalidInputError("Available bed-days must be a number above 0.");
+  const stay = alosDays !== null ? alosDays : positive(days) && positive(d0) ? days / d0 : null;
+  const capDischarges = capDays && stay ? capDays / stay : null;
+
+  const out = breakevenMath(d0, npr, opex, rpd, vcd, targetMarginPct, fixedCosts, capDischarges);
+  out.baseline.operating_margin_fmt = formatValue(ds, "operating_margin", out.baseline.operating_margin);
+  const rp = reportPeriod(r);
+  const notes = [
+    "Contribution-margin arithmetic on one year's reported totals. Revenue and cost per discharge are averages, not the marginal economics of a specific service line, and there is no case-mix adjustment.",
+    BREAKEVEN_NOTES[out.status],
+  ];
+  if (rpdBasis === "report" || vcdBasis === "report")
+    notes.push(
+      `Per-discharge figures from the report use the inpatient share of charges (${pyFixed((share as number) * 100, 1)}%) and, for variable cost, the What-if variable cost share (${pyFixed(variableCostShare * 100, 0)}%). Everything else in operating expense is treated as fixed.`,
+    );
+  if (capDischarges === null)
+    notes.push("No capacity to compare with: the report has no bed days available or no average stay. Enter a capacity planning input.");
+  else if (capBasis === "reported")
+    notes.push("Capacity is the reported bed days available for adults and pediatrics divided by the average stay. It is a reported figure, not a verified count of staffed beds.");
+  else notes.push("Capacity is a planning input you supplied, divided by the average stay.");
+  if (rp.status !== "standard") notes.push(`${rp.label}: this report does not cover 12 calendar months, so volumes are for the report's own period.`);
+  return {
+    hospital: { ccn: r.ccn, name: r.name, year: r.year },
+    period: { fiscal_period: `${r.fy_begin} to ${r.fy_end}`, period_days: rp.period_days, status: rp.status },
+    inputs: {
+      target_margin_pct: targetMarginPct as number,
+      variable_cost_share: variableCostShare,
+      revenue_per_discharge_basis: rpdBasis as "report" | "assumption",
+      variable_cost_per_discharge_basis: vcdBasis as "report" | "assumption",
+      fixed_costs_basis: (fixedCosts !== null ? "assumption" : "report") as "report" | "assumption",
+      alos_days: stay,
+      alos_basis: (alosDays !== null ? "assumption" : "report") as "report" | "assumption",
+      available_bed_days: capDays,
+      capacity_basis: capBasis,
+      inpatient_revenue_share: share,
+    },
+    ...out,
+    formula:
+      "required discharges = (fixed costs - other revenue x (1 - target)) / (revenue per discharge x (1 - target) - variable cost per discharge); capacity = available bed-days / average stay",
+    notes,
+    source: sourceCitation(r, [...CAPACITY_FIELDS, ...FINANCIAL_FIELDS]),
+  };
+}
+
 export function rank(ds: Dataset, kpi: string, year?: number | null, state?: string | null, facilityType?: string | null, minBeds = 0, topN = 10, bestFirst = true) {
   const k = ds.kpiByKey.get(kpi);
   if (!k) throw new NotFoundError(`Unknown KPI '${kpi}'. Options: ${ds.kpis.map((x) => x.key).join(", ")}`);

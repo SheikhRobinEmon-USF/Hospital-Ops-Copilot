@@ -236,6 +236,52 @@ export interface CapacityInput {
   variable_cost_share?: number;
 }
 
+export type BreakevenStatus = "met" | "reachable" | "above_capacity" | "no_contribution";
+type Basis = "report" | "assumption";
+
+export interface BreakevenPlan {
+  hospital: { ccn: string; name: string; year: number };
+  period: { fiscal_period: string; period_days: number | null; status: PeriodCheck["status"] };
+  inputs: {
+    target_margin_pct: number;
+    variable_cost_share: number;
+    revenue_per_discharge_basis: Basis;
+    variable_cost_per_discharge_basis: Basis;
+    fixed_costs_basis: Basis;
+    alos_days: number | null;
+    alos_basis: Basis;
+    available_bed_days: number | null;
+    capacity_basis: "reported" | "planning_input";
+    inpatient_revenue_share: number | null;
+  };
+  status: BreakevenStatus;
+  target_margin_pct: number;
+  baseline: { discharges: number; net_patient_revenue: number; operating_expense: number; operating_margin: number | null; operating_margin_fmt: string };
+  assumptions: { revenue_per_discharge: number; variable_cost_per_discharge: number; fixed_costs: number; other_revenue: number };
+  contribution_per_discharge: number;
+  contribution_at_target: number;
+  required_discharges: number | null;
+  change_from_baseline: number | null;
+  change_from_baseline_pct: number | null;
+  capacity_discharges: number | null;
+  gap_to_capacity: number | null;
+  formula: string;
+  notes: string[];
+  source: Citation;
+}
+
+export interface BreakevenInput {
+  year?: number;
+  target_margin_pct: number;
+  variable_cost_share: number;
+  revenue_per_discharge: number | null;
+  variable_cost_per_discharge: number | null;
+  fixed_costs: number | null;
+  alos_days: number | null;
+  available_bed_days: number | null;
+  use_reported_capacity: boolean;
+}
+
 export interface Ranking {
   kpi: string;
   label: string;
@@ -380,6 +426,7 @@ const serverApi = {
   rankings: (kpi: string, p: { year?: number; state?: string; facility_type?: string; min_beds?: number; best_first?: boolean; top_n?: number }) =>
     get<Ranking>(`/rankings/${kpi}`, p),
   capacity: (ccn: string, body: CapacityInput): Promise<CapacityPlan> => post<CapacityPlan>(`/hospitals/${ccn}/capacity`, body),
+  breakeven: (ccn: string, body: BreakevenInput): Promise<BreakevenPlan> => post<BreakevenPlan>(`/hospitals/${ccn}/breakeven`, body),
   scenario: async (ccn: string, body: Record<string, number | undefined>): Promise<Scenario> => {
     const res = await fetch(`${API_URL}/hospitals/${ccn}/scenario`, {
       method: "POST",

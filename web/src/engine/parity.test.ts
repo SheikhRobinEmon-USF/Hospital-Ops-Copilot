@@ -74,6 +74,7 @@ describe.skipIf(!ready)("parity with Python", () => {
       case "trend": return A.trend(ds, a.ccn, a.kpis, a.peerDims);
       case "scenario": return A.scenario(ds, a.ccn, a.year, a.volume_change_pct, a.rate_change_pct, a.opex_change_pct, a.labor_cost_change_pct, a.variable_cost_share);
       case "capacity": return A.capacityPlan(ds, a.ccn, a.year, a.demand_growth_pct, a.alos_days, a.available_bed_days, a.use_reported_capacity, a.variable_cost_share);
+      case "breakeven": return A.breakevenPlan(ds, a.ccn, a.year, a.target_margin_pct, a.variable_cost_share, a.revenue_per_discharge, a.variable_cost_per_discharge, a.fixed_costs, a.alos_days, a.available_bed_days, a.use_reported_capacity);
       case "rank": return A.rank(ds, a.kpi, a.year, a.state, a.facility_type, a.min_beds, a.top_n, a.best_first);
       case "search": return A.search(ds, a.q, a.state, 12);
       case "docs": return docs.search(a.query, 3);

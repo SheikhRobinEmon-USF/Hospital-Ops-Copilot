@@ -4,6 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
 import { useDeferredValue, useState } from "react";
 
+import { BreakevenPlanner } from "@/components/sections/breakeven";
 import { CapacityPlanner } from "@/components/sections/capacity-plan";
 import { Lever } from "@/components/sections/lever";
 import { Figure, Button, Card, ErrorState, Skeleton } from "@/components/ui/primitives";
@@ -117,6 +118,7 @@ export function Scenario() {
         </Card>
       </div>
       <CapacityPlanner variableCostShare={deferred.variable_cost_share} />
+      <BreakevenPlanner variableCostShare={deferred.variable_cost_share} />
     </div>
   );
 }

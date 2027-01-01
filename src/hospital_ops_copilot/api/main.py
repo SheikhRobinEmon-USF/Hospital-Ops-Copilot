@@ -160,6 +160,27 @@ def capacity(ccn: str, body: CapacityIn) -> dict:
                  body.available_bed_days, body.use_reported_capacity, body.variable_cost_share)
 
 
+class BreakevenIn(BaseModel):
+    """Break-even volume. Per-discharge figures and fixed costs default to values derived from the report."""
+
+    year: int | None = None
+    target_margin_pct: float = 0
+    variable_cost_share: float = 0.35
+    revenue_per_discharge: float | None = None
+    variable_cost_per_discharge: float | None = None
+    fixed_costs: float | None = None
+    alos_days: float | None = None
+    available_bed_days: float | None = None
+    use_reported_capacity: bool = True
+
+
+@app.post("/hospitals/{ccn}/breakeven")
+def breakeven(ccn: str, body: BreakevenIn) -> dict:
+    return _wrap(bm.breakeven_plan, get_store(), ccn, body.year, body.target_margin_pct, body.variable_cost_share,
+                 body.revenue_per_discharge, body.variable_cost_per_discharge, body.fixed_costs, body.alos_days,
+                 body.available_bed_days, body.use_reported_capacity)
+
+
 @app.post("/hospitals/{ccn}/scenario")
 def scenario(ccn: str, body: ScenarioIn) -> dict:
     return _wrap(bm.scenario, get_store(), ccn, body.year, body.volume_change_pct, body.rate_change_pct,

@@ -116,6 +116,8 @@ export const browserApi = {
     A.rank((await getEngine()).ds, kpi, p.year, p.state, p.facility_type, p.min_beds ?? 0, Math.min(p.top_n ?? 10, 100), p.best_first ?? true),
   capacity: async (ccn: string, b: { year?: number; demand_growth_pct: number; alos_days: number | null; available_bed_days: number | null; use_reported_capacity: boolean; variable_cost_share?: number }) =>
     A.capacityPlan((await getEngine()).ds, ccn, b.year, b.demand_growth_pct, b.alos_days, b.available_bed_days, b.use_reported_capacity, b.variable_cost_share ?? 0.35),
+  breakeven: async (ccn: string, b: { year?: number; target_margin_pct: number; variable_cost_share: number; revenue_per_discharge: number | null; variable_cost_per_discharge: number | null; fixed_costs: number | null; alos_days: number | null; available_bed_days: number | null; use_reported_capacity: boolean }) =>
+    A.breakevenPlan((await getEngine()).ds, ccn, b.year, b.target_margin_pct, b.variable_cost_share, b.revenue_per_discharge, b.variable_cost_per_discharge, b.fixed_costs, b.alos_days, b.available_bed_days, b.use_reported_capacity),
   scenario: async (ccn: string, b: Record<string, number | undefined>) =>
     A.scenario((await getEngine()).ds, ccn, b.year, b.volume_change_pct ?? 0, b.rate_change_pct ?? 0, b.opex_change_pct ?? 0, b.labor_cost_change_pct ?? 0, b.variable_cost_share ?? 0.35),
 };

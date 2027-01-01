@@ -579,6 +579,165 @@ def capacity_plan(store: DataStore, ccn: str, year: int | None = None, demand_gr
     }
 
 
+def breakeven_math(baseline_discharges: float | None, npr: float | None, opex: float | None,
+                   revenue_per_discharge: float | None, variable_cost_per_discharge: float | None,
+                   target_margin_pct: float | None = 0.0, fixed_costs: float | None = None,
+                   capacity_discharges: float | None = None) -> dict:
+    """Inpatient discharges needed to reach a target operating margin, against capacity.
+
+    Revenue and expense are split into a part that moves with discharges and a part that does not:
+
+    revenue(D) = other revenue + D x revenue per discharge     other revenue = NPR - D0 x revenue per discharge
+    expense(D) = fixed costs   + D x variable cost per discharge     fixed costs = OpEx - D0 x variable cost (default)
+
+    Setting (revenue - expense) / revenue = m and solving for D:
+
+    D = (fixed costs - other revenue x (1 - m)) / (revenue per discharge x (1 - m) - variable cost per discharge)
+
+    The denominator is the contribution of one discharge at the target margin. When it is zero or negative, more
+    volume cannot reach the target and no discharge count is returned.
+    """
+    if not _positive(baseline_discharges):
+        raise NotFoundError("This report has no adult and pediatric discharges, so break-even volume cannot be computed.")
+    if not (_positive(npr) and _positive(opex)):
+        raise NotFoundError("Net patient revenue or operating expense is missing for this report.")
+    if target_margin_pct is None or not _finite(target_margin_pct) or not -100 < target_margin_pct < 100:
+        raise InvalidInputError("Target operating margin must be a number above -100% and below 100%.")
+    if not (_finite(revenue_per_discharge) and revenue_per_discharge >= 0):
+        raise InvalidInputError("Revenue per discharge must be a number of at least 0.")
+    if not (_finite(variable_cost_per_discharge) and variable_cost_per_discharge >= 0):
+        raise InvalidInputError("Variable cost per discharge must be a number of at least 0.")
+    if fixed_costs is not None and not (_finite(fixed_costs) and fixed_costs >= 0):
+        raise InvalidInputError("Fixed costs must be a number of at least 0.")
+    if capacity_discharges is not None and not _positive(capacity_discharges):
+        raise InvalidInputError("Capacity must be a number of discharges above 0.")
+
+    d0 = float(baseline_discharges)
+    m = target_margin_pct / 100.0
+    other_revenue = npr - d0 * revenue_per_discharge
+    fixed = opex - d0 * variable_cost_per_discharge if fixed_costs is None else float(fixed_costs)
+    base_rev = other_revenue + d0 * revenue_per_discharge
+    base_exp = fixed + d0 * variable_cost_per_discharge
+    base_margin = (base_rev - base_exp) / base_rev if base_rev > 0 else None
+    met = base_margin is not None and base_margin >= m
+    contribution = revenue_per_discharge - variable_cost_per_discharge
+    contribution_at_target = revenue_per_discharge * (1 - m) - variable_cost_per_discharge
+
+    required = None
+    if contribution_at_target > 0:
+        required = max(0.0, (fixed - other_revenue * (1 - m)) / contribution_at_target)
+    if required is not None:
+        status = "met" if met else "reachable"
+    else:
+        status = "met" if met else "no_contribution"
+
+    cap = float(capacity_discharges) if capacity_discharges is not None else None
+    gap = required - cap if (required is not None and cap is not None) else None
+    if status == "reachable" and gap is not None and gap > cap * _FIT_TOLERANCE:
+        status = "above_capacity"
+    return {
+        "status": status,
+        "target_margin_pct": target_margin_pct,
+        "baseline": {"discharges": d0, "net_patient_revenue": base_rev, "operating_expense": base_exp,
+                     "operating_margin": base_margin,
+                     "operating_margin_fmt": format_value("operating_margin", base_margin)},
+        "assumptions": {"revenue_per_discharge": revenue_per_discharge,
+                        "variable_cost_per_discharge": variable_cost_per_discharge,
+                        "fixed_costs": fixed, "other_revenue": other_revenue},
+        "contribution_per_discharge": contribution,
+        "contribution_at_target": contribution_at_target,
+        "required_discharges": required,
+        "change_from_baseline": None if required is None else required - d0,
+        "change_from_baseline_pct": None if required is None else (required / d0 - 1) * 100,
+        "capacity_discharges": cap,
+        "gap_to_capacity": gap,
+    }
+
+
+BREAKEVEN_NOTES = {
+    "met": "The report already meets the target margin at its reported volume.",
+    "reachable": "The target is reachable within capacity at the assumed revenue and cost per discharge.",
+    "above_capacity": "The required volume is more than the capacity allows at the assumed average stay.",
+    "no_contribution": "At the target margin, a discharge does not add enough revenue to cover its variable cost, "
+                       "so more volume cannot reach the target. Change the price, cost or target assumption.",
+}
+
+
+def breakeven_plan(store: DataStore, ccn: str, year: int | None = None, target_margin_pct: float = 0.0,
+                   variable_cost_share: float = 0.35, revenue_per_discharge: float | None = None,
+                   variable_cost_per_discharge: float | None = None, fixed_costs: float | None = None,
+                   alos_days: float | None = None, available_bed_days: float | None = None,
+                   use_reported_capacity: bool = True) -> dict:
+    """Break-even (or target-margin) inpatient volume for one hospital-year, compared with bed capacity."""
+    r = _row(store, ccn, year)
+    npr, opex = _clean(r["net_patient_revenue"]), _clean(r["operating_expense"])
+    d0, days = _clean(r["ap_discharges"]), _clean(r["ap_days"])
+    ip, tot = _clean(r["inpatient_charges"]), _clean(r["total_charges"])
+    if not (_finite(variable_cost_share) and 0 <= variable_cost_share <= 1):
+        raise InvalidInputError("Variable cost share must be between 0 and 1.")
+    if alos_days is not None and not (_positive(alos_days) and alos_days <= 365):
+        raise InvalidInputError("Average length of stay must be above 0 and at most 365 days.")
+
+    share = ip / tot if (_positive(ip) and _positive(tot) and ip <= tot) else None
+    derived = _positive(d0) and _positive(npr) and _positive(opex) and share is not None
+    if (revenue_per_discharge is None or variable_cost_per_discharge is None) and not derived:
+        raise NotFoundError("This report is missing discharges, revenue, expense or charges, so revenue and cost per "
+                            "discharge cannot be derived. Enter them as assumptions.")
+    rpd_basis = "assumption" if revenue_per_discharge is not None else "report"
+    vcd_basis = "assumption" if variable_cost_per_discharge is not None else "report"
+    if revenue_per_discharge is None:
+        revenue_per_discharge = npr * share / d0
+    if variable_cost_per_discharge is None:
+        variable_cost_per_discharge = variable_cost_share * opex * share / d0
+
+    if use_reported_capacity:
+        cap_days, cap_basis = _clean(r["ap_bed_days_available"]), "reported"
+    else:
+        cap_days, cap_basis = available_bed_days, "planning_input"
+    if cap_days is not None and not _positive(cap_days):
+        raise InvalidInputError("Available bed-days must be a number above 0.")
+    stay = alos_days if alos_days is not None else (days / d0 if _positive(days) and _positive(d0) else None)
+    cap_discharges = cap_days / stay if (cap_days and stay) else None
+
+    out = breakeven_math(d0, npr, opex, revenue_per_discharge, variable_cost_per_discharge, target_margin_pct,
+                         fixed_costs, cap_discharges)
+    rp = report_period(r)
+    notes = ["Contribution-margin arithmetic on one year's reported totals. Revenue and cost per discharge are "
+             "averages, not the marginal economics of a specific service line, and there is no case-mix adjustment.",
+             BREAKEVEN_NOTES[out["status"]]]
+    if rpd_basis == "report" or vcd_basis == "report":
+        notes.append(f"Per-discharge figures from the report use the inpatient share of charges ({share:.1%}) and, for "
+                     f"variable cost, the What-if variable cost share ({variable_cost_share:.0%}). Everything else in "
+                     "operating expense is treated as fixed.")
+    if cap_discharges is None:
+        notes.append("No capacity to compare with: the report has no bed days available or no average stay. Enter a "
+                     "capacity planning input.")
+    elif cap_basis == "reported":
+        notes.append("Capacity is the reported bed days available for adults and pediatrics divided by the average "
+                     "stay. It is a reported figure, not a verified count of staffed beds.")
+    else:
+        notes.append("Capacity is a planning input you supplied, divided by the average stay.")
+    if rp["status"] != "standard":
+        notes.append(f"{rp['label']}: this report does not cover 12 calendar months, so volumes are for the "
+                     "report's own period.")
+    return {
+        "hospital": {"ccn": r["ccn"], "name": r["name"], "year": int(r["year"])},
+        "period": {"fiscal_period": f"{_clean(r['fy_begin'])} to {_clean(r['fy_end'])}",
+                   "period_days": rp["period_days"], "status": rp["status"]},
+        "inputs": {"target_margin_pct": target_margin_pct, "variable_cost_share": variable_cost_share,
+                   "revenue_per_discharge_basis": rpd_basis, "variable_cost_per_discharge_basis": vcd_basis,
+                   "fixed_costs_basis": "assumption" if fixed_costs is not None else "report",
+                   "alos_days": stay, "alos_basis": "assumption" if alos_days is not None else "report",
+                   "available_bed_days": cap_days, "capacity_basis": cap_basis,
+                   "inpatient_revenue_share": share},
+        **out,
+        "formula": "required discharges = (fixed costs - other revenue x (1 - target)) / (revenue per discharge x "
+                   "(1 - target) - variable cost per discharge); capacity = available bed-days / average stay",
+        "notes": notes,
+        "source": source_citation(r, CAPACITY_FIELDS + FINANCIAL_FIELDS),
+    }
+
+
 def rank(store: DataStore, kpi: str, year: int | None = None, state: str | None = None,
          facility_type: str | None = None, min_beds: int = 0, top_n: int = 10, best_first: bool = True) -> dict:
     if kpi not in KPI_BY_KEY:
