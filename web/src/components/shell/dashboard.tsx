@@ -13,7 +13,7 @@ import { RUN_LOCALLY_URL, useCopilotMode } from "@/lib/mode";
 import { useBenchmark, useHealth, useInsights, useProfile } from "@/lib/queries";
 import { useWorkspace, WorkspaceProvider } from "@/lib/workspace";
 
-import { AuroraBackground, Sidebar, Topbar } from "./shell";
+import { Sidebar, Topbar } from "./shell";
 
 // Each section is its own chunk: the first paint ships only the shell and the Overview.
 const loading = () => <Skeleton className="h-[520px]" />;
@@ -24,7 +24,7 @@ const Scenario = dynamic(() => import("@/components/sections/scenario").then((m)
 const Market = dynamic(() => import("@/components/sections/market").then((m) => m.Market), { loading });
 // Same footprint as the docked panel: shown before the panel mounts and while its chunk downloads.
 function CopilotPlaceholder() {
-  return <div aria-hidden className="glass hidden h-dvh w-[440px] shrink-0 border-y-0 border-r-0 xl:sticky xl:top-0 xl:block" />;
+  return <div aria-hidden className="surface hidden h-dvh w-[440px] shrink-0 border-y-0 border-r-0 xl:sticky xl:top-0 xl:block" />;
 }
 const CopilotPanel = dynamic(() => import("@/components/copilot/copilot-panel").then((m) => m.CopilotPanel), {
   ssr: false,
@@ -132,8 +132,6 @@ function FirstView({ children }: { children: React.ReactNode }) {
   );
 }
 
-const HOSTED = !/localhost|127\.0\.0\.1/.test(API_URL);
-
 function ApiGate({ children }: { children: React.ReactNode }) {
   const health = useHealth();
   if (health.isError && ENGINE === "browser") {
@@ -141,25 +139,16 @@ function ApiGate({ children }: { children: React.ReactNode }) {
   }
   if (health.isError) {
     return (
-      <ErrorState
-        title="Cannot reach the Hospital Ops Copilot API"
-        detail={
-          HOSTED
-            ? "The demo server did not respond. It may be restarting; please try again in a minute."
-            : `Start it with \`hoc api\` (expected at ${API_URL}), then reload this page.`
-        }
-      />
+      <ErrorState title="Cannot reach the API" detail={`Start it with \`hoc api\` (expected at ${API_URL}), then reload this page.`} />
     );
   }
   if (health.isPending && health.failureCount > 0) {
     return (
       <div className="grid place-items-center rounded-2xl border border-dashed border-border px-6 py-16 text-center" role="status">
         <Loader2 className="size-6 animate-spin text-[var(--accent)]" />
-        <p className="mt-4 text-sm font-medium">{HOSTED ? "Waking up the demo server..." : "Connecting to the API..."}</p>
+        <p className="mt-4 text-sm font-medium">Connecting to the API...</p>
         <p className="mt-1 max-w-md text-xs leading-relaxed text-muted">
-          {HOSTED
-            ? "The free hosting pauses the server when nobody has used it for a while. It usually starts in under a minute; this page continues on its own."
-            : `Waiting for the API at ${API_URL}. Start it with \`hoc api\` or \`./scripts/dev.sh\`.`}
+          Waiting for the API at {API_URL}. Start it with <code>hoc api</code> or <code>./scripts/dev.sh</code>.
         </p>
       </div>
     );
@@ -167,7 +156,7 @@ function ApiGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-/** Tells public-demo visitors up front that the copilot is rule-based, not an AI model. */
+/** The public demo's copilot is rule-based; say so once, up front. */
 function DemoBanner() {
   const { mode } = useCopilotMode();
   const [hidden, setHidden] = useState(false);
@@ -176,12 +165,11 @@ function DemoBanner() {
     <div className="flex items-start gap-3 rounded-xl bg-amber-500/[0.07] px-4 py-3 text-sm ring-1 ring-inset ring-amber-500/25" role="note">
       <Info className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
       <p className="flex-1 leading-relaxed">
-        <span className="font-semibold">Public demo.</span> All figures come from real CMS cost reports. The copilot here is the{" "}
-        <span className="font-semibold">offline analyst</span>, a rule-based engine with no AI model, so answers are instant and templated.{" "}
+        Public demo. Figures are from CMS cost reports; the copilot is a rule-based offline analyst, not a language model.{" "}
         <a href={RUN_LOCALLY_URL} target="_blank" rel="noreferrer" className="font-medium text-[var(--accent)] hover:underline">
-          Run it locally
+          Run locally
         </a>{" "}
-        for AI-written answers from a local model (qwen3.5:4b via Ollama).
+        to use a local model through Ollama.
       </p>
       <button onClick={() => setHidden(true)} aria-label="Dismiss" className="rounded p-0.5 text-muted hover:text-foreground">
         <X className="size-4" />
@@ -193,7 +181,6 @@ function DemoBanner() {
 export function Dashboard() {
   return (
     <WorkspaceProvider>
-      <AuroraBackground />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--surface-strong)] focus:px-3 focus:py-2">
         Skip to content
       </a>

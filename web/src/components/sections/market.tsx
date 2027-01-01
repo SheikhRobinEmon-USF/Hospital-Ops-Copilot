@@ -2,13 +2,13 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
-import { m } from "motion/react";
 import { useState } from "react";
 
 import { Card, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { api } from "@/lib/api";
 import { useKpiDefs, useProfile } from "@/lib/queries";
-import { cn, titleCase } from "@/lib/utils";
+import { displayName } from "@/engine/names";
+import { cn } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
 const TYPES = ["STH", "CAH", "PH", "RH", "LTCH", "CH"];
@@ -30,8 +30,10 @@ export function Market() {
   });
   if (q.isError) return <ErrorState title="Could not load rankings" detail={String(q.error)} />;
   const values = q.data?.results.map((r) => r.value) ?? [];
+  // Bars start at zero, so negative values (e.g. margins) extend left of the zero line.
   const lo = Math.min(0, ...values);
-  const hi = Math.max(...values, 0) || 1;
+  const span = Math.max(0, ...values) - lo || 1;
+  const zero = (-lo / span) * 100;
 
   return (
     <div className="space-y-5">
@@ -59,26 +61,30 @@ export function Market() {
           <div className="space-y-2 p-5">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-8" />)}</div>
         ) : (
           <ul className={cn("divide-y divide-border transition-opacity", q.isFetching && "opacity-70")}>
-            {q.data?.results.map((r, i) => (
-              <m.li key={r.ccn} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.015 }}>
+            {q.data?.results.map((r) => (
+              <li key={r.ccn}>
                 <button
                   onClick={() => set({ ccn: r.ccn, section: "overview" })}
                   className={cn("group grid w-full grid-cols-[2rem_1fr_auto] items-center gap-3 px-5 py-2.5 text-left text-sm transition hover:bg-foreground/[0.04] md:grid-cols-[2rem_minmax(200px,1fr)_minmax(120px,1fr)_6rem]", r.ccn === ccn && "bg-[var(--accent)]/[0.07]")}
                 >
                   <span className="tabular text-xs text-muted">{r.rank}</span>
                   <span className="min-w-0">
-                    <span className="block truncate font-medium">{titleCase(r.name)}</span>
+                    <span className="block truncate font-medium">{displayName(r.name)}</span>
                     <span className="block truncate text-xs text-muted">{r.city}, {r.state} · {r.beds ?? "?"} beds</span>
                   </span>
-                  <span className="hidden h-2 rounded-full bg-foreground/[0.06] md:block">
-                    <span className="block h-full rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)]" style={{ width: `${Math.max(2, ((r.value - lo) / (hi - lo)) * 100)}%` }} />
+                  <span className="relative hidden h-2 rounded-full bg-foreground/[0.06] md:block" aria-hidden>
+                    {lo < 0 && <span className="absolute inset-y-[-3px] w-px bg-foreground/25" style={{ left: `${zero}%` }} />}
+                    <span
+                      className={cn("absolute inset-y-0 rounded-full", r.value < 0 ? "bg-rose-500/70" : "bg-[var(--accent)]")}
+                      style={{ left: `${Math.min(zero, zero + (r.value / span) * 100)}%`, width: `${Math.max(0.5, (Math.abs(r.value) / span) * 100)}%` }}
+                    />
                   </span>
                   <span className="tabular flex items-center justify-end gap-1 font-semibold">
                     {r.value_fmt}
                     <ArrowUpRight className="size-3.5 text-muted opacity-0 transition group-hover:opacity-100" />
                   </span>
                 </button>
-              </m.li>
+              </li>
             ))}
           </ul>
         )}

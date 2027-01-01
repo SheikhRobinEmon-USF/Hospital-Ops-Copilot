@@ -19,6 +19,7 @@ import re
 import time
 from collections.abc import Iterator
 
+from ..analytics.names import display_name
 from ..analytics.store import DataStore, get_store
 from ..config import Settings, get_settings
 from ..rag.index import Retriever, get_retriever
@@ -70,7 +71,7 @@ def _tool_summary(tr: ToolResult) -> str:
         return tr.error or "failed"
     d = tr.data
     if tr.name == "search_hospitals":
-        return f"{len(d)} match(es)" + (f": {d[0]['name'].title()}" if d else "")
+        return f"{len(d)} match(es)" + (f": {display_name(d[0]['name'])}" if d else "")
     if tr.name == "benchmark_hospital":
         return f"{len(d['kpis'])} KPIs vs {d['peer_group']['n_hospitals']} peers"
     if tr.name == "find_opportunities":
@@ -86,7 +87,7 @@ def _tool_summary(tr: ToolResult) -> str:
     if tr.name == "search_documentation":
         return f"{len(d)} passage(s)"
     if tr.name == "get_hospital_profile":
-        return f"{d['name'].title()}, {d['year']}"
+        return f"{display_name(d['name'])}, {d['year']}"
     return "ok"
 
 

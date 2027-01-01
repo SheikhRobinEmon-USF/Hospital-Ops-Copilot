@@ -3,14 +3,14 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { Command } from "cmdk";
-import { Building2, CornerDownLeft, Loader2, Sparkles } from "lucide-react";
+import { Building2, CornerDownLeft, Loader2, MessageSquare } from "lucide-react";
 import { useDeferredValue, useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
-import { titleCase } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
 import { NAV } from "./shell";
+import { displayName } from "@/engine/names";
 
 const QUICK_QUESTIONS = [
   "How do we compare to our peers?",
@@ -79,7 +79,7 @@ export function CommandPalette() {
                     >
                       <div className="grid size-8 place-items-center rounded-lg bg-[var(--accent)]/10 text-[11px] font-semibold text-[var(--accent)]">{h.state}</div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">{titleCase(h.name)}</p>
+                        <p className="truncate font-medium">{displayName(h.name)}</p>
                         <p className="truncate text-xs text-muted">
                           {h.city} · {h.facility_type_desc} · {h.beds ?? "?"} beds · CCN {h.ccn}
                         </p>
@@ -99,8 +99,8 @@ export function CommandPalette() {
                     }}
                     className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-sm data-[selected=true]:bg-foreground/[0.07]"
                   >
-                    <Sparkles className="size-4 text-[var(--accent)]" />
-                    Ask copilot: <span className="truncate text-muted">{query.trim()}</span>
+                    <MessageSquare className="size-4 text-[var(--accent)]" />
+                    Ask: <span className="truncate text-muted">{query.trim()}</span>
                   </Command.Item>
                 </Command.Group>
               )}
@@ -134,7 +134,7 @@ export function CommandPalette() {
                         }}
                         className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-sm data-[selected=true]:bg-foreground/[0.07]"
                       >
-                        <Sparkles className="size-4 text-[var(--accent)]" />
+                        <MessageSquare className="size-4 text-[var(--accent)]" />
                         {q}
                       </Command.Item>
                     ))}

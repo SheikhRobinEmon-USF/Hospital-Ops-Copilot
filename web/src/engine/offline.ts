@@ -7,7 +7,8 @@ import * as A from "./analytics";
 import type { Dataset } from "./data";
 import type { DocIndex } from "./docs";
 import { check } from "./grounding";
-import { ordinal, pyComma, pyPercent0, pyPlusG, pySigned, pyTitle } from "./pyfmt";
+import { displayName } from "./names";
+import { ordinal, pyComma, pyPercent0, pyPlusG, pySigned } from "./pyfmt";
 
 /* --------------------------------------------------------------------- tools */
 
@@ -430,7 +431,7 @@ export function suggestFollowups(toolsCalled: string[]): string[] {
 export function toolSummary(tr: ToolResult): string {
   if (!tr.ok) return tr.error ?? "failed";
   const d = tr.data as Any;
-  const title = pyTitle;
+  const title = displayName;
   switch (tr.name) {
     case "search_hospitals": return `${d.length} match(es)` + (d.length ? `: ${title(d[0].name)}` : "");
     case "benchmark_hospital": return `${d.kpis.length} KPIs vs ${d.peer_group.n_hospitals} peers`;

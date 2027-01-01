@@ -89,20 +89,6 @@ export function pyPercent0(x: number): string {
   return `${pyFixed(x * 100, 0)}%`;
 }
 
-/** Python str.title(): a cased letter is uppercased after a non-cased character, lowercased otherwise. */
-export function pyTitle(s: string): string {
-  let out = "";
-  let prevCased = false;
-  for (const ch of s) {
-    const lower = ch.toLowerCase();
-    const upper = ch.toUpperCase();
-    const cased = lower !== upper;
-    out += cased ? (prevCased ? lower : upper) : ch;
-    prevCased = cased;
-  }
-  return out;
-}
-
 /** Port of kpis.ordinal: 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st, 53rd. */
 export function ordinal(value: number): string {
   const n = Number.parseInt(pyFixed(value, 0), 10);

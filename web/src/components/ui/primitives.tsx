@@ -1,8 +1,8 @@
 "use client";
 
 import { cva, type VariantProps } from "class-variance-authority";
-import { m, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { forwardRef, useEffect, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
+import { m } from "motion/react";
+import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 
 import type { Status } from "@/lib/api";
 import { cn, STATUS_STYLE } from "@/lib/utils";
@@ -12,13 +12,12 @@ import { cn, STATUS_STYLE } from "@/lib/utils";
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all " +
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none disabled:opacity-50 " +
-    "active:scale-[0.98] [&_svg]:size-4 [&_svg]:shrink-0",
+    "[&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary:
-          "bg-gradient-to-br from-[var(--accent)] to-[color-mix(in_oklch,var(--accent)_70%,var(--accent-2))] text-white shadow-lg shadow-[var(--accent)]/20 hover:brightness-110",
-        secondary: "glass hover:bg-[var(--surface-strong)]",
+        primary: "bg-[var(--accent)] text-white hover:brightness-110",
+        secondary: "surface hover:bg-[var(--surface-strong)]",
         ghost: "hover:bg-foreground/5 text-foreground/80 hover:text-foreground",
         outline: "border border-border hover:bg-foreground/5",
       },
@@ -38,7 +37,7 @@ Button.displayName = "Button";
 /* ---------------------------------------------------------------- Card */
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("glass rounded-2xl shadow-sm shadow-black/5", className)} {...props} />;
+  return <div className={cn("surface rounded-xl", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action, icon }: { title: ReactNode; description?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
@@ -128,20 +127,11 @@ export function Segmented<T extends string | number>({
   );
 }
 
-/* ---------------------------------------------------------------- AnimatedNumber */
+/* ---------------------------------------------------------------- Figures */
 
-/** Counts up to a value with a spring. Kinetic typography for KPI figures. */
-export function AnimatedNumber({ value, format, className }: { value: number | null; format: (v: number) => string; className?: string }) {
-  const reduce = useReducedMotion();
-  const mv = useMotionValue(value ?? 0);
-  const spring = useSpring(mv, { stiffness: 90, damping: 20, mass: 0.6 });
-  const text = useTransform(spring, (v) => format(v));
-  useEffect(() => {
-    if (value !== null) mv.set(value);
-  }, [mv, value]);
-  if (value === null) return <span className={className}>n/a</span>;
-  if (reduce) return <span className={cn("tabular", className)}>{format(value)}</span>;
-  return <m.span className={cn("tabular", className)}>{text}</m.span>;
+/** A formatted figure in tabular numerals, or "n/a". */
+export function Figure({ value, format, className }: { value: number | null; format: (v: number) => string; className?: string }) {
+  return <span className={cn("tabular", className)}>{value === null ? "n/a" : format(value)}</span>;
 }
 
 /* ---------------------------------------------------------------- Empty / error */

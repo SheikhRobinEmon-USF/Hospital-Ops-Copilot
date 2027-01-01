@@ -27,10 +27,10 @@ export function Lever({ label, value, min, max, step, onChange, format, signed =
               />
             </>
           ) : (
-            <Slider.Range className="absolute h-full rounded-full bg-gradient-to-r from-[var(--accent)] to-[var(--accent-2)]" />
+            <Slider.Range className="absolute h-full rounded-full bg-[var(--accent)]" />
           )}
         </Slider.Track>
-        <Slider.Thumb aria-label={label} className="block size-4 rounded-full bg-white shadow-md ring-2 ring-[var(--accent)] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent)]/40" />
+        <Slider.Thumb aria-label={label} className="block size-4 rounded-full bg-white shadow-sm ring-2 ring-[var(--accent)] transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--accent)]/40" />
       </Slider.Root>
     </div>
   );

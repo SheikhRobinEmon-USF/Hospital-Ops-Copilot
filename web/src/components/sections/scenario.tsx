@@ -2,12 +2,11 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { RotateCcw } from "lucide-react";
-import { m } from "motion/react";
 import { useDeferredValue, useState } from "react";
 
 import { CapacityPlanner } from "@/components/sections/capacity-plan";
 import { Lever } from "@/components/sections/lever";
-import { AnimatedNumber, Button, Card, ErrorState, Skeleton } from "@/components/ui/primitives";
+import { Figure, Button, Card, ErrorState, Skeleton } from "@/components/ui/primitives";
 import { api } from "@/lib/api";
 import { cn, usd } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
@@ -49,7 +48,7 @@ export function Scenario() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold tracking-tight">What-if scenario</h2>
-          <p className="text-sm text-muted">Move a lever; the operating margin updates instantly from the cost report baseline.</p>
+          <p className="text-sm text-muted">Change volume, rate or cost assumptions and see the effect on operating margin, starting from the cost report.</p>
         </div>
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={() => setLevers(ZERO)}><RotateCcw />Reset</Button>
@@ -61,7 +60,7 @@ export function Scenario() {
               askCopilot(parts.length ? `What if ${parts.join(" and ")}? What happens to our operating margin?` : "What if volume grows 5%?");
             }}
           >
-            Explain with copilot
+            Ask the copilot
           </Button>
         </div>
       </div>
@@ -85,17 +84,19 @@ export function Scenario() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-muted">Operating margin</p>
-                  <div className="mt-1 flex items-baseline gap-2">
-                    <AnimatedNumber value={s.scenario.operating_margin} format={(v) => `${(v * 100).toFixed(1)}%`} className="text-4xl font-semibold tracking-tight" />
-                    <span className={cn("tabular text-sm font-medium", tone(s.delta.operating_margin_pp))}>
-                      {s.delta.operating_margin_pp > 0 ? "+" : ""}{s.delta.operating_margin_pp.toFixed(1)} pts
-                    </span>
-                  </div>
-                  <p className="tabular text-xs text-muted">Baseline {s.baseline.operating_margin_fmt}</p>
+                  <Figure value={s.scenario.operating_margin} format={(v) => `${(v * 100).toFixed(1)}%`} className="mt-1 block text-3xl font-semibold tracking-tight" />
+                  <p className="tabular text-xs text-muted">
+                    Baseline {s.baseline.operating_margin_fmt}
+                    {Math.abs(s.delta.operating_margin_pp) >= 0.05 && (
+                      <span className={cn("ml-1.5 font-medium", tone(s.delta.operating_margin_pp))}>
+                        {s.delta.operating_margin_pp > 0 ? "+" : ""}{s.delta.operating_margin_pp.toFixed(1)} pts
+                      </span>
+                    )}
+                  </p>
                 </div>
                 <div>
                   <p className="text-xs text-muted">Operating income change</p>
-                  <AnimatedNumber value={s.delta.operating_income} format={(v) => (Math.abs(v) < 0.5 ? "$0" : `${v > 0 ? "+" : ""}${usd(v)}`)} className={cn("mt-1 block text-4xl font-semibold tracking-tight", tone(s.delta.operating_income))} />
+                  <Figure value={s.delta.operating_income} format={(v) => (Math.abs(v) < 0.5 ? "$0" : `${v > 0 ? "+" : ""}${usd(v)}`)} className={cn("mt-1 block text-3xl font-semibold tracking-tight", tone(s.delta.operating_income))} />
                   <p className="tabular text-xs text-muted">Scenario income {usd(s.scenario.operating_income)}</p>
                 </div>
               </div>
@@ -105,7 +106,7 @@ export function Scenario() {
                     <div className="mb-1 flex justify-between text-xs"><span className="font-medium">{b.label}</span><span className="tabular text-muted">{usd(b.base)} → <span className="text-foreground">{usd(b.next)}</span></span></div>
                     <div className="relative h-3 rounded-full bg-foreground/[0.06]">
                       <div className="absolute inset-y-0 left-0 rounded-full bg-foreground/15" style={{ width: `${(b.base / maxBar) * 100}%` }} />
-                      <m.div className={cn("absolute inset-y-0 left-0 rounded-full", b.label === "Revenue" ? "bg-[var(--accent)]" : "bg-rose-500/80")} animate={{ width: `${(b.next / maxBar) * 100}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} style={{ mixBlendMode: "normal", opacity: 0.85 }} />
+                      <div className={cn("absolute inset-y-0 left-0 rounded-full opacity-85 transition-[width] duration-300", b.label === "Revenue" ? "bg-[var(--accent)]" : "bg-rose-500/80")} style={{ width: `${(b.next / maxBar) * 100}%` }} />
                     </div>
                   </div>
                 ))}

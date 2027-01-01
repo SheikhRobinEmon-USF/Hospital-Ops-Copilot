@@ -7,15 +7,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function titleCase(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/\b([a-z])/g, (m) => m.toUpperCase())
-    .replace(/\b(Of|And|The|At|In)\b/g, (m) => m.toLowerCase())
-    .replace(/\bHca\b/g, "HCA")
-    .replace(/\bFl\b/g, "FL");
-}
-
 export function usd(v: number | null | undefined, digits = 1): string {
   if (v === null || v === undefined || Number.isNaN(v)) return "n/a";
   const sign = v < 0 ? "-" : "";
