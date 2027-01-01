@@ -11,6 +11,7 @@ import re
 import time
 
 from ..analytics.kpis import KPI_BY_KEY, KPIS, ordinal
+from ..analytics.names import display_name
 from ..analytics.store import DataStore
 from . import grounding
 from .answer import AgentAnswer
@@ -218,7 +219,7 @@ class OfflineRouter:
         d = r.data
         h, pg = d["hospital"], d["peer_group"]
         rows = [x for x in d["kpis"] if x["value"] is not None]
-        lines = [f"**{h['name']}** ({h['ccn']}, {h['year']}) compared with {pg['n_hospitals']} peers "
+        lines = [f"**{display_name(h['name'])}** ({h['ccn']}, {h['year']}) compared with {pg['n_hospitals']} peers "
                  f"({pg['definition']}):", ""]
         if kpi:
             focus = [x for x in rows if x["kpi"] == kpi]
@@ -247,13 +248,16 @@ class OfflineRouter:
             return e
         d = r.data
         if not d["opportunities"]:
-            return f"{d['hospital']['name']} is at or better than the {d['target']} on every sized KPI in {d['hospital']['year']}."
-        lines = [f"**{d['hospital']['name']}** ({d['hospital']['year']}), gaps to the {d['target']} of "
+            return f"{display_name(d['hospital']['name'])} is at or better than the {d['target']} on every sized KPI in {d['hospital']['year']}."
+        lines = [f"**{display_name(d['hospital']['name'])}** ({d['hospital']['year']}), gaps to the {d['target']} of "
                  f"{d['peer_group']['n_hospitals']} peers ({d['peer_group']['definition']}):", ""]
         for o in d["opportunities"]:
             impact = (o["annual_impact_fmt"] if o["annual_impact_usd"] is not None or o.get("period_excluded")
                       else o["assumptions"].split(". ")[0])
-            lines.append(f"- {o['area']}: {o['current']} vs target {o['target']}, {impact} ({o['impact_type']}).")
+            if o["impact_type"] == "capacity":
+                lines.append(f"- {o['area']}: {o['current']} vs target {o['target']}; {impact[:1].lower() + impact[1:]}.")
+            else:
+                lines.append(f"- {o['area']}: {o['current']} vs target {o['target']}, {impact} ({o['impact_type']}).")
         if d.get("total_recurring_cost_savings_usd") is None and d.get("period_note"):
             lines += ["", d["period_note"], d["caveat"]]
         else:
@@ -271,7 +275,7 @@ class OfflineRouter:
         ch = next(iter(d["change"].values()), None)
         if d.get("period_excluded_years") and ch:
             span = f"{ch['from_year']} to {ch['to_year']} (comparable reports)"
-        lines = [f"**{d['hospital']['name']}**, {span}:", ""]
+        lines = [f"**{display_name(d['hospital']['name'])}**, {span}:", ""]
         from ..analytics.kpis import format_value
         for k in d["kpis"]:
             c = d["change"].get(k)
@@ -294,7 +298,7 @@ class OfflineRouter:
         inp = {k: v for k, v in d["inputs"].items() if k != "variable_cost_share" and v}
         levers = ", ".join(f"{k.replace('_change_pct', '').replace('_', ' ')} {v:+g}%" for k, v in inp.items()) or "no change"
         from ..analytics.kpis import format_usd
-        return (f"**{d['hospital']['name']}** ({d['hospital']['year']}) what-if: {levers}.\n\n"
+        return (f"**{display_name(d['hospital']['name'])}** ({d['hospital']['year']}) what-if: {levers}.\n\n"
                 f"- Operating margin: {d['baseline']['operating_margin_fmt']} to {d['scenario']['operating_margin_fmt']} "
                 f"({d['delta']['operating_margin_pp']:+.1f} points).\n"
                 f"- Operating income changes by {d['delta']['operating_income_fmt']} "
@@ -307,7 +311,7 @@ class OfflineRouter:
         d = r.data
         f = d["financials"]
         from ..analytics.kpis import format_usd
-        return (f"**{d['name']}** ({d['ccn']}), {d['city']}, {d['state']}: {d['facility_type']}, {d['ownership']}, "
+        return (f"**{display_name(d['name'])}** ({d['ccn']}), {d['city']}, {d['state']}: {d['facility_type']}, {d['ownership']}, "
                 f"{_n(d['beds'])} beds. Cost report {d['year']} ({d['fiscal_period']}).\n\n"
                 f"- Net patient revenue {format_usd(f['net_patient_revenue'])}, operating expense "
                 f"{format_usd(f['operating_expense'])}, net income {format_usd(f['net_income'])}.\n"
@@ -322,7 +326,7 @@ class OfflineRouter:
         where = ", ".join(f"{k} {v}" for k, v in d["filters"].items() if v) or "all hospitals"
         lines = [f"**{d['label']}**, {d['year']}, {d['order']} ({where}; {d['hospitals_considered']} hospitals):", ""]
         for x in d["results"]:
-            lines.append(f"{x['rank']}. {x['name']} ({x['city']}, {x['state']}): {x['value_fmt']}")
+            lines.append(f"{x['rank']}. {display_name(x['name'])} ({x['city']}, {x['state']}): {x['value_fmt']}")
         lines += ["", "Extreme values can reflect reporting differences; check the hospital's data quality flags."]
         return "\n".join(lines)
 

@@ -1,7 +1,7 @@
 [project]
 name = "hospital-ops-copilot"
 version = "0.1.0"
-description = "AI-powered hospital financial benchmarking and decision support using public CMS cost report data, transparent analytics, and evidence-grounded local LLMs (Ollama)."
+description = "Hospital financial benchmarking on public CMS cost reports, with a local-model copilot (Ollama) that answers from the analytics."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Sheikh Robin Emon" }]

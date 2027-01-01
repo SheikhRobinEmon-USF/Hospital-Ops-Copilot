@@ -1,88 +1,77 @@
 # Hospital Ops Copilot
 
-AI-powered hospital financial benchmarking and decision support using public CMS data, transparent
-analytics, and evidence-grounded insights. Runs entirely on free, local models through
-[Ollama](https://ollama.com): no API keys, and no data leaves your machine.
+Financial benchmarking for US hospitals, built on the public CMS Hospital Provider Cost Report.
+Pick a hospital, compare its KPIs with a peer group, size the gap to the median in dollars, and
+ask follow-up questions in plain English. The question-answering runs on a local model through
+[Ollama](https://ollama.com), so it needs no API key and sends no data anywhere.
 
-**Live demo:** https://sheikhrobinemon-usf.github.io/Hospital-Ops-Copilot/ (nothing to install, no sign-up). The demo
-runs entirely in your browser: the analytics and the copilot's rule-based **offline analyst** (no AI model) are a
-TypeScript port of the Python engine, verified against it by a 635-case parity test suite. Run the project locally
-for AI-written answers from a local model through Ollama.
+**Demo:** https://sheikhrobinemon-usf.github.io/Hospital-Ops-Copilot/
 
-![Hospital Ops Copilot web app](docs/images/web_overview.png)
+The demo is a static site. The analytics run in the browser from a TypeScript port of the Python
+engine, which a parity test suite checks against the Python output. Without a server there is no
+language model, so the demo's copilot is the rule-based offline analyst described below.
 
-## What it does
+![Overview screen](docs/images/web_overview.png)
 
-Pick any of the 6,264 Medicare-certified US hospitals in the CMS Hospital Provider Cost Report
-(cost report years 2021 to 2024) and get:
+## Features
 
-- **Peer benchmarking.** 19 KPIs (margins, cost and revenue per adjusted discharge, staffing,
-  contract labor, occupancy, length of stay, payer mix, liquidity, revenue cycle) compared with a
-  peer group you define. Each KPI shows percentile rank, peer median, and the 25th to 75th
-  percentile range.
-- **Peer sensitivity check.** For any KPI, compare three peer definitions side by side (national,
-  plus ownership, plus state) and see whether the status changes with the cohort. See
-  [methodology](docs/methodology.md#peer-sensitivity-check).
-- **Opportunity sizing.** Dollar estimates for closing the gap to the peer median or top quartile:
-  unit cost, staffing productivity, contract labor, revenue cycle cash, length-of-stay capacity, and
-  revenue yield. Every formula and assumption is shown, and overlapping gaps are not double-counted.
-- **Trends** against the peer median for every year on file.
-- **What-if scenarios** for volume, payment rate, operating expense, and labor cost changes.
-- **Capacity-constrained volume planning.** Cap a change in inpatient demand at the bed-days actually
-  available (a labelled planning input or the reported figure), see unserved days and feasible stays,
-  and price only the feasible volume. See [methodology](docs/methodology.md#capacity-constrained-volume-planning).
-- **Fiscal-period comparability guardrail.** Every view shows each report's fiscal start, end and
-  length. Nonstandard periods are flagged. Reports that are not comparable are left out of annualized
-  dollar figures and trend changes unless a documented adjustment applies (52/53-week years). The
-  benchmark shows how many peer comparisons pass the period check. See
-  [methodology](docs/methodology.md#fiscal-period-comparability).
-- **Market rankings** by any KPI, state, facility type, and size.
-- **A copilot** that answers plain-English questions ("Where are our biggest savings
-  opportunities?", "What happens to our margin if labor costs rise 4%?") with a local LLM. The model
-  calls the analytics engine through tools and never computes figures itself. Each answer gets:
-  - **Sources** taken from the tools that ran: the CMS report ID, fiscal period, and fields.
-  - **A grounding check** that traces every number in the answer back to tool output and flags
-    any it cannot.
+Data covers 6,264 Medicare-certified hospitals, cost report years 2021 to 2024.
+
+- Peer benchmarking on 19 KPIs: margins, cost and revenue per adjusted discharge, staffing,
+  contract labor, occupancy, length of stay, payer mix, liquidity and revenue cycle. Each KPI shows
+  the percentile rank, the peer median and the interquartile range. You choose the peer dimensions
+  (facility type, bed size, ownership, urban/rural, state).
+- A peer sensitivity check that shows whether a KPI's status changes across three peer definitions
+  ([method](docs/methodology.md#peer-sensitivity-check)).
+- Opportunity sizing: the dollar value of closing each gap to the peer median or top quartile, with
+  the formula and assumptions shown and overlapping gaps counted once.
+- Multi-year trends against the peer median.
+- What-if scenarios for volume, payment rate, operating expense and labor cost.
+- Capacity-constrained volume planning: demand growth is capped at the available bed-days, and only
+  the volume that fits is priced ([method](docs/methodology.md#capacity-constrained-volume-planning)).
+- A fiscal-period check. Reports that do not cover a comparable 12 months are flagged, and are left
+  out of annualized dollar figures and trend changes unless a documented 52/53-week adjustment
+  applies ([method](docs/methodology.md#fiscal-period-comparability)).
+- Market rankings on any KPI, filtered by state, facility type and size.
+- A copilot for questions such as "Where are our biggest savings opportunities?" or "What happens to
+  our margin if labor costs rise 4%?". The model picks analytics tools to call and explains their
+  output; it does not do arithmetic. Each answer lists its sources (CMS report ID, fiscal period,
+  fields) and is checked so that every number in it appears in the tool output.
+
+## How the copilot avoids made-up numbers
+
+Small local models misstate figures, and finance teams need numbers they can audit. So:
+
+- All figures come from deterministic Python (pandas). The model only chooses tools and writes text.
+- After each answer, every number in it is matched against the tool output. Numbers that cannot be
+  matched are flagged in the UI.
+- Sources are built from the tool calls, not from model text.
+- If Ollama is not running, an offline analyst answers instead: a keyword router that calls the
+  same tools and fills in fixed templates.
+
+[docs/architecture.md](docs/architecture.md) describes the design and
+[docs/methodology.md](docs/methodology.md) the benchmarking methods.
 
 ## Interfaces
 
-- **Web app** ([`web/`](web/README.md)): Next.js 16, React 19, TypeScript, Tailwind CSS v4, Radix UI, Motion,
-  TanStack Query, and Storybook. Dark-mode-first dashboard with a docked, streaming AI copilot, a `⌘K` command
-  palette, proactive insights, and voice input.
-- **REST API** (FastAPI): every analytic as an endpoint, plus `/ask/stream` (server-sent events) for the agent.
-- **CLI** (`hoc`): download, build, ask, evaluate, and `hoc period-report` (the period-check KPI by year).
-- **Streamlit app** (`hoc ui`): a lightweight analyst view that runs without Node.js.
+- Web app ([`web/`](web/README.md)): Next.js, React, TypeScript, Tailwind CSS and TanStack Query.
+- REST API (FastAPI): one endpoint per analysis, plus `/ask/stream` (server-sent events).
+- CLI (`hoc`): download and build the data, ask questions, run the evaluations, and print the
+  fiscal-period report (`hoc period-report`).
+- Streamlit app (`hoc ui`): a simpler analyst view that does not need Node.js.
 
-## Why it is built this way
+## Models
 
-Hospital finance teams cannot act on numbers they cannot audit, and small local models misstate
-numbers. The design keeps the model out of the arithmetic:
-
-| Concern | Approach |
-|---|---|
-| Accuracy | Deterministic Python computes every figure; the LLM chooses tools and explains results |
-| Hallucinated numbers | Post-answer numeric grounding check, with unverified figures flagged in the UI |
-| Hallucinated sources | Citations are built from tool outputs, never from model text |
-| Privacy and cost | Free open-weight models on Ollama; public data only; runs offline |
-| Reliability | If Ollama is down, an offline analyst answers with the same tools and templated wording |
-| Transparency | KPI formulas, CMS source fields, peer definitions, and assumptions are visible everywhere |
-
-See [docs/architecture.md](docs/architecture.md) for the full design and
-[docs/methodology.md](docs/methodology.md) for the benchmarking methods.
-
-## Model choices
-
-Chosen by running this project's own evaluation suite on candidate models (details and full results
-in [docs/model_selection.md](docs/model_selection.md)):
+Defaults were chosen with this project's evaluation suite
+([details](docs/model_selection.md)):
 
 | Role | Default | Alternatives |
 |---|---|---|
-| Chat and tool calling | `qwen3.5:4b` (3.3 GB) | `qwen3.5:9b` or `gemma4:12b` with 12 GB+ VRAM; `llama3.2:3b` for low-end CPUs |
+| Chat and tool calling | `qwen3.5:4b` (3.3 GB) | `qwen3.5:9b` or `gemma4:12b` with 12 GB+ VRAM; `llama3.2:3b` on low-end CPUs |
 | Embeddings | `embeddinggemma` (622 MB) | `qwen3-embedding:0.6b`, `nomic-embed-text` |
 | Retrieval | Hybrid BM25 + dense, reciprocal rank fusion | BM25 only (no model needed) |
 
-Switch models with environment variables, for example `HOC_CHAT_MODEL=llama3.2:3b`, or pick one in
-the app sidebar.
+Set `HOC_CHAT_MODEL` (for example `HOC_CHAT_MODEL=llama3.2:3b`) or pick a model in the copilot panel.
 
 ## Evaluation
 
@@ -115,23 +104,10 @@ Retrieval suite: 25 questions over the KPI glossary, methodology, and CMS data d
 Reproduce with `make eval-retrieval` and `make eval-agent`. Expected answers are computed from the
 data at run time, so the suite stays valid when the dataset is refreshed.
 
-## Quickstart
+## Run locally
 
-### Option A: Docker (app, API, and Ollama together)
-
-```bash
-docker compose up
-```
-
-Open http://localhost:3000 for the web app, http://localhost:8000/docs for the API, and
-http://localhost:8501 for the Streamlit view. The first start pulls `qwen3.5:4b` and `embeddinggemma`
-(about 4 GB). On a Mac, Docker cannot use the GPU, so the copilot is faster with Option B.
-
-### Option B: Local (recommended on a Mac: Ollama uses the GPU)
-
-Requires Python 3.11+, Node.js 20+, and, for AI answers, the [Ollama](https://ollama.com/download) app.
-
-One-time setup:
+Requires Python 3.11+ and Node.js 20+. For model-written answers, install
+[Ollama](https://ollama.com/download) and pull the models:
 
 ```bash
 git clone https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot.git && cd Hospital-Ops-Copilot
@@ -141,17 +117,29 @@ git clone https://github.com/SheikhRobinEmon-USF/Hospital-Ops-Copilot.git && cd 
 ollama pull qwen3.5:4b && ollama pull embeddinggemma
 ```
 
-Every time, from the project folder (installs anything missing, starts the API and the web app, opens
-http://localhost:3000; Ctrl+C stops both):
+Then, from the project folder:
 
 ```bash
 ./scripts/dev.sh
 ```
 
-After pulling new code, just run it again; it installs updated dependencies itself. Without Ollama, the
-copilot runs in offline analyst mode. The processed dataset ships in `data/processed/`, so no download is
-needed. To run the pieces separately: `hoc api` (API), `cd web && npm run dev` (web app), `hoc ui`
-(Streamlit view).
+The script installs missing dependencies, starts the API and the web app, and opens
+http://localhost:3000. Ctrl+C stops both. Run it again after pulling new code. Without Ollama, the
+copilot uses the offline analyst. The processed dataset is committed in `data/processed/`, so no
+download is needed.
+
+To run the parts separately: `hoc api` (API on port 8000), `cd web && npm run dev` (web app), and
+`hoc ui` (Streamlit).
+
+### Docker
+
+```bash
+docker compose up
+```
+
+This starts the web app (http://localhost:3000), the API (http://localhost:8000/docs), the Streamlit
+view (http://localhost:8501) and Ollama. The first start pulls about 4 GB of models. Docker on a Mac
+cannot use the GPU, so answers are slower than with a native Ollama install.
 
 ### CLI
 
@@ -197,7 +185,7 @@ a public use file built from HCRIS (form CMS-2552-10). It is US government data,
 | Fields used | 63 of 117 |
 | KPIs | 19, defined once in [`analytics/kpis.py`](src/hospital_ops_copilot/analytics/kpis.py) ([glossary](docs/kpi_glossary.md)) |
 
-Important limitations: cost reports are unaudited and filed per hospital (system-level cost sharing
+Limitations: cost reports are unaudited and filed per hospital (system-level cost sharing
 can distort results); there is no case mix index, so cost per case is not acuity-adjusted; and the
 operating margin counts only patient revenue, so read it with the total margin. See
 [docs/methodology.md](docs/methodology.md#limitations).
@@ -220,14 +208,12 @@ docs/          architecture, methodology, KPI glossary, model selection, CMS sou
 
 ## Deployment
 
-Every push to `main` publishes the public demo to GitHub Pages through `.github/workflows/deploy.yml`:
+Each push to `main` publishes the demo to GitHub Pages (`.github/workflows/deploy.yml`):
 
-1. Python exports the data for the browser (`hoc export-web`): a compact fixed-point dataset, the KPI catalogue,
-   the documentation corpus, a small snapshot of the default view for an instant first paint, and parity fixtures.
-2. The parity suite (`npm test` in `web/`) checks that the TypeScript engine in `web/src/engine` reproduces the
-   Python results exactly.
-3. The web app is built as a static site with `NEXT_PUBLIC_ENGINE=browser` and published to GitHub Pages
-   (Settings, Pages, Source: GitHub Actions). No server or API keys are involved.
+1. `hoc export-web` writes the browser dataset (compact fixed-point JSON), the KPI catalogue, the
+   documentation corpus, a snapshot of the default view, and the parity fixtures.
+2. `npm test` in `web/` checks that `web/src/engine` reproduces the Python results.
+3. The web app is built as a static site with `NEXT_PUBLIC_ENGINE=browser` and published.
 
 To run the parity tests locally: `cd web && npm run data && npm test`.
 
@@ -242,12 +228,12 @@ make lint
 ```
 
 CI runs Python lint and tests, an offline copilot smoke test, and the web app's lint, typecheck,
-production build, and Storybook build on every push.
+tests, production build and Storybook build.
 
 ## Disclaimer
 
-An independent portfolio project built only on public CMS data. Not affiliated with or endorsed by
-CMS or any hospital. Benchmarks show where to look, not what to cut; they are not financial advice.
+An independent project using public CMS data only. Not affiliated with CMS or any hospital.
+Benchmarks point to where to look; they are not financial advice.
 
 ## License
 

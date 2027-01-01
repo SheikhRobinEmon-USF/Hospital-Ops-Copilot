@@ -225,7 +225,7 @@ function tBenchmark(r: ToolResult, kpi: string | null): string {
   const h = d.hospital;
   const pg = d.peer_group;
   let rows = (d.kpis as Any[]).filter((x) => x.value !== null);
-  const lines = [`**${h.name}** (${h.ccn}, ${h.year}) compared with ${pg.n_hospitals} peers (${pg.definition}):`, ""];
+  const lines = [`**${displayName(h.name)}** (${h.ccn}, ${h.year}) compared with ${pg.n_hospitals} peers (${pg.definition}):`, ""];
   if (kpi) {
     const focus = rows.filter((x) => x.kpi === kpi);
     rows = focus.concat(rows.filter((x) => x.kpi !== kpi && (x.status === "better than peers" || x.status === "worse than peers")).slice(0, 3));
@@ -251,11 +251,12 @@ function tOpps(r: ToolResult): string {
   const e = err(r);
   if (e) return e;
   const d = r.data as Any;
-  if (!d.opportunities.length) return `${d.hospital.name} is at or better than the ${d.target} on every sized KPI in ${d.hospital.year}.`;
-  const lines = [`**${d.hospital.name}** (${d.hospital.year}), gaps to the ${d.target} of ${d.peer_group.n_hospitals} peers (${d.peer_group.definition}):`, ""];
+  if (!d.opportunities.length) return `${displayName(d.hospital.name)} is at or better than the ${d.target} on every sized KPI in ${d.hospital.year}.`;
+  const lines = [`**${displayName(d.hospital.name)}** (${d.hospital.year}), gaps to the ${d.target} of ${d.peer_group.n_hospitals} peers (${d.peer_group.definition}):`, ""];
   for (const o of d.opportunities) {
     const impact = o.annual_impact_usd !== null || o.period_excluded ? o.annual_impact_fmt : o.assumptions.split(". ")[0];
-    lines.push(`- ${o.area}: ${o.current} vs target ${o.target}, ${impact} (${o.impact_type}).`);
+    if (o.impact_type === "capacity") lines.push(`- ${o.area}: ${o.current} vs target ${o.target}; ${impact.slice(0, 1).toLowerCase() + impact.slice(1)}.`);
+    else lines.push(`- ${o.area}: ${o.current} vs target ${o.target}, ${impact} (${o.impact_type}).`);
   }
   if (d.total_recurring_cost_savings_usd === null && d.period_note) lines.push("", d.period_note, d.caveat);
   else {
@@ -271,7 +272,7 @@ function tTrend(ds: Dataset, r: ToolResult): string {
   const d = r.data as Any;
   const ch = Object.values(d.change)[0] as Any;
   const span = d.period_excluded_years?.length && ch ? `${ch.from_year} to ${ch.to_year} (comparable reports)` : `${d.series[0].year} to ${d.series.at(-1).year}`;
-  const lines = [`**${d.hospital.name}**, ${span}:`, ""];
+  const lines = [`**${displayName(d.hospital.name)}**, ${span}:`, ""];
   for (const k of d.kpis) {
     const c = d.change[k];
     if (!c) continue;
@@ -293,7 +294,7 @@ function tScenario(r: ToolResult): string {
     .map(([k, v]) => `${k.replace("_change_pct", "").replaceAll("_", " ")} ${pyPlusG(v)}%`)
     .join(", ") || "no change";
   return (
-    `**${d.hospital.name}** (${d.hospital.year}) what-if: ${levers}.\n\n` +
+    `**${displayName(d.hospital.name)}** (${d.hospital.year}) what-if: ${levers}.\n\n` +
     `- Operating margin: ${d.baseline.operating_margin_fmt} to ${d.scenario.operating_margin_fmt} (${pySigned(d.delta.operating_margin_pp, 1)} points).\n` +
     `- Operating income changes by ${d.delta.operating_income_fmt} (revenue ${A.formatUsd(d.scenario.net_patient_revenue)}, expense ${A.formatUsd(d.scenario.operating_expense)}).\n\n` +
     `Assumes ${pyPercent0(d.inputs.variable_cost_share)} of operating expense varies with volume.`
@@ -306,7 +307,7 @@ function tProfile(r: ToolResult): string {
   const d = r.data as Any;
   const f = d.financials;
   return (
-    `**${d.name}** (${d.ccn}), ${d.city}, ${d.state}: ${d.facility_type}, ${d.ownership}, ${n0(d.beds)} beds. Cost report ${d.year} (${d.fiscal_period}).\n\n` +
+    `**${displayName(d.name)}** (${d.ccn}), ${d.city}, ${d.state}: ${d.facility_type}, ${d.ownership}, ${n0(d.beds)} beds. Cost report ${d.year} (${d.fiscal_period}).\n\n` +
     `- Net patient revenue ${A.formatUsd(f.net_patient_revenue)}, operating expense ${A.formatUsd(f.operating_expense)}, net income ${A.formatUsd(f.net_income)}.\n` +
     `- Payroll FTEs ${n0(f.fte)}, discharges ${n0(f.discharges)}, beds ${n0(d.beds)}.\n` +
     `- Operating margin ${d.kpis_formatted.operating_margin}, occupancy ${d.kpis_formatted.occupancy_rate}, average length of stay ${d.kpis_formatted.alos}.`
@@ -319,7 +320,7 @@ function tRank(r: ToolResult): string {
   const d = r.data as Any;
   const where = Object.entries(d.filters as Record<string, unknown>).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(", ") || "all hospitals";
   const lines = [`**${d.label}**, ${d.year}, ${d.order} (${where}; ${d.hospitals_considered} hospitals):`, ""];
-  for (const x of d.results) lines.push(`${x.rank}. ${x.name} (${x.city}, ${x.state}): ${x.value_fmt}`);
+  for (const x of d.results) lines.push(`${x.rank}. ${displayName(x.name)} (${x.city}, ${x.state}): ${x.value_fmt}`);
   lines.push("", "Extreme values can reflect reporting differences; check the hospital's data quality flags.");
   return lines.join("\n");
 }
