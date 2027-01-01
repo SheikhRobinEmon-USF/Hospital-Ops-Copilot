@@ -8,7 +8,8 @@ import { Button, Skeleton, StatusBadge } from "@/components/ui/primitives";
 import type { Benchmark } from "@/lib/api";
 import { type Cohort, type Comparison, comparePeerGroups, MIN_USABLE_PEERS, type PresetResult } from "@/lib/peer-compare";
 import { usePeerComparison } from "@/lib/queries";
-import { cn, PEER_DIM_LABEL, STATUS_STYLE, titleCase } from "@/lib/utils";
+import { cn, PEER_DIM_LABEL, STATUS_STYLE } from "@/lib/utils";
+import { displayName } from "@/engine/names";
 
 export const CMS_COST_REPORTS_URL = "https://data.cms.gov/provider-compliance/cost-reports/hospital-provider-cost-report";
 
@@ -71,7 +72,7 @@ export function PanelBody({ kpi, kpiLabel, results, retry }: { kpi: string; kpiL
           <Dialog.Title className="text-base font-semibold tracking-tight">Compare peer groups</Dialog.Title>
           <Dialog.Description id="peer-compare-desc" className="mt-0.5 text-xs text-muted">
             <span className="font-medium text-foreground">{kpiLabel}</span>
-            {hospital ? ` · ${titleCase(hospital.name)} · ${hospital.year} cost report` : ""}. The hospital, year and KPI stay fixed; only the peer
+            {hospital ? ` · ${displayName(hospital.name)} · ${hospital.year} cost report` : ""}. The hospital, year and KPI stay fixed; only the peer
             definition changes.
           </Dialog.Description>
         </div>

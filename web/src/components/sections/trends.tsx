@@ -38,7 +38,7 @@ export function Trends() {
               role="tab"
               aria-selected={k === kpi}
               onClick={() => setKpi(k)}
-              className={cn("rounded-full px-3 py-1.5 text-xs ring-1 ring-inset transition", k === kpi ? "bg-[var(--accent)] text-white ring-transparent shadow-md shadow-[var(--accent)]/25" : "ring-border text-muted hover:text-foreground hover:bg-foreground/5")}
+              className={cn("rounded-full px-3 py-1.5 text-xs ring-1 ring-inset transition", k === kpi ? "bg-[var(--accent)] text-white ring-transparent" : "ring-border text-muted hover:text-foreground hover:bg-foreground/5")}
             >
               {d?.label ?? k}
               {c && <span className="ml-1.5 opacity-70">{c.change_fmt.replace(" percentage points", " pts")}</span>}

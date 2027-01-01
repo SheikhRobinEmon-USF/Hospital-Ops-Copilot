@@ -1,22 +1,19 @@
 "use client";
 
-import { AlertTriangle, ArrowRight, BadgeDollarSign, Info, Sparkles, TrendingUp } from "lucide-react";
-import { m } from "motion/react";
+import { AlertTriangle, Info } from "lucide-react";
 
 import { Sparkline } from "@/components/charts/sparkline";
 import { PeriodBadge, PeriodNotice } from "@/components/sections/period";
-import { AnimatedNumber, Card, CardHeader, ErrorState, Pill, Skeleton, StatusBadge } from "@/components/ui/primitives";
+import { Button, Card, CardHeader, ErrorState, Figure, Pill, Skeleton, StatusBadge } from "@/components/ui/primitives";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Insight, KpiDef, KpiRow } from "@/lib/api";
 import { useBenchmark, useInsights, useKpiDefs, useProfile, useTrend } from "@/lib/queries";
-import { cn, formatKpi, titleCase, usd } from "@/lib/utils";
+import { cn, formatKpi, usd } from "@/lib/utils";
 import { HEADLINE_KPIS } from "@/lib/prefetch";
 import { useWorkspace } from "@/lib/workspace";
+import { displayName } from "@/engine/names";
 
 export const HEADLINE = HEADLINE_KPIS;
-
-const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.04 } } };
-const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.2, 0.7, 0.2, 1] as const } } };
 
 export function HospitalHeader() {
   const { data: p, isPending } = useProfile();
@@ -36,7 +33,7 @@ export function HospitalHeader() {
         <span>CCN {p.ccn}</span>·<span>Cost report {p.year}</span>·
         {p.period ? <PeriodBadge period={p.period} /> : <span>{p.fiscal_period.replace(" to ", " → ")}</span>}
       </div>
-      <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">{titleCase(p.name)}</h1>
+      <h1 className="text-balance text-3xl font-semibold tracking-tight md:text-4xl">{displayName(p.name)}</h1>
       <div className="flex flex-wrap gap-1.5">
         <Pill>{p.city}, {p.state}</Pill>
         <Pill>{p.facility_type}</Pill>
@@ -72,8 +69,8 @@ export function KpiCard({ row, def, spark, peerSpark }: { row: KpiRow; def?: Kpi
   const diffText =
     diff === null ? "" : unit === "pct" ? `${diff >= 0 ? "+" : ""}${(diff * 100).toFixed(1)} pts` : `${diff >= 0 ? "+" : "-"}${formatKpi(unit, Math.abs(diff))}`;
   return (
-    <m.div variants={rise}>
-      <Card className="group h-full min-h-[130px] p-4 transition hover:shadow-lg hover:shadow-[var(--accent)]/5 sm:min-h-[146px]">
+    <div>
+      <Card className="group h-full min-h-[130px] p-4 sm:min-h-[146px]">
         <div className="flex items-start justify-between gap-2">
           <Tooltip content={<><p className="font-medium">{row.label}</p><p className="mt-1 text-muted">{def?.description}</p><p className="mt-1.5 font-mono text-[10px] text-muted">{def?.formula}</p></>}>
             <p className="line-clamp-2 flex cursor-help items-center gap-1 text-xs font-medium text-muted">
@@ -84,7 +81,7 @@ export function KpiCard({ row, def, spark, peerSpark }: { row: KpiRow; def?: Kpi
         </div>
         <div className="mt-3 flex items-end justify-between gap-2">
           <div>
-            <AnimatedNumber value={row.value} format={(v) => formatKpi(unit, v)} className="text-2xl font-semibold tracking-tight" />
+            <Figure value={row.value} format={(v) => formatKpi(unit, v)} className="text-2xl font-semibold tracking-tight" />
             <p className="mt-1 text-xs text-muted">
               <span className={cn("font-medium", good === null ? "" : good ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400")}>{diffText}</span>
               {diffText && " vs median "}
@@ -94,38 +91,33 @@ export function KpiCard({ row, def, spark, peerSpark }: { row: KpiRow; def?: Kpi
           {spark && <Sparkline values={spark} peer={peerSpark} width={96} height={34} />}
         </div>
       </Card>
-    </m.div>
+    </div>
   );
 }
 
-function InsightCard({ insight }: { insight: Insight }) {
+const KIND = {
+  risk: { label: "Risk", dot: "bg-rose-500" },
+  strength: { label: "Strength", dot: "bg-emerald-500" },
+  opportunity: { label: "Opportunity", dot: "bg-[var(--accent)]" },
+} as const;
+
+function InsightRow({ insight }: { insight: Insight }) {
   const { askCopilot } = useWorkspace();
-  const tone = {
-    opportunity: { icon: <BadgeDollarSign />, ring: "from-[var(--accent)]/25", color: "text-[var(--accent)]" },
-    risk: { icon: <AlertTriangle />, ring: "from-rose-500/25", color: "text-rose-500" },
-    strength: { icon: <TrendingUp />, ring: "from-emerald-500/25", color: "text-emerald-500" },
-  }[insight.kind];
+  const kind = KIND[insight.kind];
   return (
-    <m.button
-      variants={rise}
-      whileHover={{ y: -2 }}
-      onClick={() => askCopilot(insight.ask)}
-      className="group relative overflow-hidden rounded-2xl p-px text-left"
-    >
-      <span className={cn("absolute inset-0 bg-gradient-to-br to-transparent", tone.ring)} />
-      <span className="glass relative flex h-full min-h-[134px] flex-col gap-2 rounded-[15px] p-4 md:min-h-[194px]">
-        <span className={cn("flex items-center gap-2 text-xs font-medium uppercase tracking-wider [&_svg]:size-3.5", tone.color)}>
-          {tone.icon}
-          {insight.kind}
-        </span>
-        <span className="text-sm font-semibold leading-snug">{insight.title}</span>
-        <span className="text-xs leading-relaxed text-muted">{insight.detail}</span>
-        <span className="mt-auto flex items-center gap-1 pt-1 text-xs font-medium text-[var(--accent)]">
-          <Sparkles className="size-3.5" /> Ask copilot
-          <ArrowRight className="size-3.5 transition group-hover:translate-x-0.5" />
-        </span>
-      </span>
-    </m.button>
+    <li className="flex items-start gap-3 px-5 py-3">
+      <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", kind.dot)} aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm">
+          <span className="sr-only">{kind.label}: </span>
+          <span className="font-medium">{insight.title}</span>
+        </p>
+        <p className="mt-0.5 text-xs text-muted">{insight.detail}</p>
+      </div>
+      <Button size="sm" variant="ghost" className="shrink-0 text-xs text-muted" onClick={() => askCopilot(insight.ask)} aria-label={`Ask the copilot: ${insight.ask}`}>
+        Ask
+      </Button>
+    </li>
   );
 }
 
@@ -150,12 +142,12 @@ export function Overview() {
           ["Net income", f?.net_income],
           ["Payroll FTEs", f?.fte],
         ].map(([label, v]) => (
-          <div key={label as string} className="rounded-2xl border border-border px-4 py-3">
+          <div key={label as string} className="rounded-xl border border-border px-4 py-3">
             <p className="text-xs text-muted">{label}</p>
             {profile.isPending ? (
               <Skeleton className="mt-2 h-7 w-24" />
             ) : (
-              <AnimatedNumber
+              <Figure
                 value={(v as number | null) ?? null}
                 format={(x) => (label === "Payroll FTEs" ? Math.round(x).toLocaleString() : usd(x))}
                 className="mt-1 block text-xl font-semibold tracking-tight"
@@ -166,19 +158,21 @@ export function Overview() {
       </section>
 
       <section aria-labelledby="insights-h">
-        <div className="mb-3 flex items-center gap-2">
-          <Sparkles className="size-4 text-[var(--accent)]" />
-          <h2 id="insights-h" className="text-sm font-semibold">What stands out</h2>
-          <span className="hidden text-xs text-muted sm:inline">Computed from the benchmark. Click any card to ask the copilot why.</span>
-        </div>
-        {insights.isPending ? (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className={cn("h-[136px] md:h-[196px]", i === 2 && "hidden xl:block")} />)}</div>
-        ) : (
-          <m.div variants={stagger} initial="hidden" animate="show" className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" key={insights.data?.insights.map((i) => i.title).join()}>
-            {insights.data?.insights.slice(0, 6).map((i) => <InsightCard key={i.title} insight={i} />)}
-            {insights.data?.insights.length === 0 && <p className="text-sm text-muted">Every directional KPI is within the peer interquartile range.</p>}
-          </m.div>
-        )}
+        <Card className="pb-2">
+          <CardHeader
+            title={<span id="insights-h">Highlights</span>}
+            description="Largest sized opportunity, and the KPIs furthest from the peer median."
+          />
+          {insights.isPending ? (
+            <div className="space-y-2 px-5 py-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-10" />)}</div>
+          ) : insights.data?.insights.length ? (
+            <ul className="mt-2 divide-y divide-border">
+              {insights.data.insights.slice(0, 6).map((i) => <InsightRow key={i.title} insight={i} />)}
+            </ul>
+          ) : (
+            <p className="px-5 py-3 text-sm text-muted">Every directional KPI is within the peer interquartile range.</p>
+          )}
+        </Card>
       </section>
 
       <section aria-labelledby="kpis-h">
@@ -190,7 +184,7 @@ export function Overview() {
           {bm.isPending ? (
             <div className="grid gap-3 px-5 pt-4 [grid-template-columns:repeat(auto-fill,minmax(230px,1fr))]">{HEADLINE.map((k) => <Skeleton key={k} className="h-[130px] sm:h-[146px]" />)}</div>
           ) : (
-            <m.div variants={stagger} initial="hidden" animate="show" className="grid gap-3 px-5 pt-4 [grid-template-columns:repeat(auto-fill,minmax(230px,1fr))]">
+            <div className="grid gap-3 px-5 pt-4 [grid-template-columns:repeat(auto-fill,minmax(230px,1fr))]">
               {rows.map((r) => (
                 <KpiCard
                   key={r.kpi}
@@ -200,7 +194,7 @@ export function Overview() {
                   peerSpark={trend.data?.series.map((p) => p[`${r.kpi}_peer_median`] as number | null)}
                 />
               ))}
-            </m.div>
+            </div>
           )}
         </Card>
       </section>

@@ -5,7 +5,7 @@ import { PercentileStrip } from "@/components/charts/percentile-strip";
 import { Sparkline } from "@/components/charts/sparkline";
 import { AgentTimeline } from "@/components/copilot/copilot-panel";
 import { KpiCard } from "@/components/sections/overview";
-import { AnimatedNumber, Button, Card, CardHeader, Segmented, StatusBadge } from "@/components/ui/primitives";
+import { Button, Card, CardHeader, Figure, Segmented, StatusBadge } from "@/components/ui/primitives";
 import type { Status } from "@/lib/api";
 import { usd } from "@/lib/utils";
 
@@ -76,14 +76,14 @@ export const Sparklines: Story = {
   ),
 };
 
-export const AnimatedFigures: Story = {
+export const Figures: Story = {
   render: function Render() {
     const [v, setV] = useState(161_900_000);
     return (
       <Card className="w-fit p-5">
-        <CardHeader title="Recurring cost savings" description="Click to animate" />
+        <CardHeader title="Recurring cost savings" description="Formatted figure" />
         <div className="px-5 pb-2 pt-3">
-          <AnimatedNumber value={v} format={(x) => usd(x)} className="text-gradient text-4xl font-semibold" />
+          <Figure value={v} format={(x) => usd(x)} className="text-3xl font-semibold" />
         </div>
         <div className="px-5 pb-4"><Button size="sm" onClick={() => setV(Math.round(Math.random() * 3e8))}>Randomize</Button></div>
       </Card>

@@ -10,6 +10,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as A from "./analytics";
 import { decode, type Dataset } from "./data";
 import { DocIndex } from "./docs";
+import { displayName } from "./names";
 import { finalAnswer, offlineAnswer, Tools } from "./offline";
 import { pyFixed, pyPlusG } from "./pyfmt";
 
@@ -76,6 +77,7 @@ describe.skipIf(!ready)("parity with Python", () => {
       case "rank": return A.rank(ds, a.kpi, a.year, a.state, a.facility_type, a.min_beds, a.top_n, a.best_first);
       case "search": return A.search(ds, a.q, a.state, 12);
       case "docs": return docs.search(a.query, 3);
+      case "display_names": return [...new Set(ds.rows.map((r) => r.name).filter(Boolean))].sort().map(displayName);
       case "ask": {
         const { text, results } = offlineAnswer(ds, tools, a.question, a.ccn);
         return finalAnswer(a.question, text, results);

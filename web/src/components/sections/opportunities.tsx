@@ -1,12 +1,11 @@
 "use client";
 
 import * as Collapsible from "@radix-ui/react-collapsible";
-import { ChevronDown, Sparkles } from "lucide-react";
-import { m } from "motion/react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { PeriodNotice } from "@/components/sections/period";
-import { AnimatedNumber, Button, Card, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
+import { Button, Card, Figure, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { Tooltip } from "@/components/ui/tooltip";
 import type { Opportunity } from "@/lib/api";
 import { useOpportunities } from "@/lib/queries";
@@ -14,10 +13,10 @@ import { cn, usd } from "@/lib/utils";
 import { useWorkspace } from "@/lib/workspace";
 
 const TYPE_STYLE: Record<Opportunity["impact_type"], { bar: string; label: string }> = {
-  "cost savings": { bar: "from-[var(--accent)] to-[var(--accent-2)]", label: "Recurring savings" },
-  "one-time cash release": { bar: "from-sky-500 to-cyan-400", label: "One-time cash" },
-  "revenue upside": { bar: "from-amber-500 to-orange-400", label: "Revenue upside" },
-  capacity: { bar: "from-emerald-500 to-teal-400", label: "Capacity" },
+  "cost savings": { bar: "bg-[var(--accent)]", label: "Recurring savings" },
+  "one-time cash release": { bar: "bg-sky-600/70 dark:bg-sky-400/70", label: "One-time cash" },
+  "revenue upside": { bar: "bg-amber-500/80", label: "Revenue upside" },
+  capacity: { bar: "bg-emerald-600/70", label: "Capacity, not dollars" },
 };
 
 export function Opportunities() {
@@ -44,18 +43,18 @@ export function Opportunities() {
 
       <div className="grid gap-3 sm:grid-cols-3">
         {[
-          { label: "Recurring cost savings", value: d?.total_recurring_cost_savings_usd ?? null, hint: d?.total_note, accent: true, withheld: notAnnualized },
+          { label: "Recurring cost savings", value: d?.total_recurring_cost_savings_usd ?? null, hint: d?.total_note, withheld: notAnnualized },
           { label: "One-time cash release", value: d ? cash : null, hint: "From reducing days in accounts receivable to target. Not recurring profit." },
           { label: "Revenue upside (upper bound)", value: d ? upside : null, hint: "Driven mostly by payer mix and contracts.", withheld: notAnnualized },
         ].map((s) => (
-          <Card key={s.label} className={cn("p-5", s.accent && "ring-1 ring-[var(--accent)]/30")}>
+          <Card key={s.label} className="p-5">
             <Tooltip content={s.hint ?? ""}>
               <p className="w-fit cursor-help text-xs text-muted underline decoration-dotted underline-offset-4">{s.label}</p>
             </Tooltip>
             {q.isPending ? <Skeleton className="mt-2 h-9 w-32" /> : s.withheld ? (
               <p className="mt-1 text-2xl font-semibold tracking-tight text-muted">Not annualized</p>
             ) : (
-              <AnimatedNumber value={s.value} format={(v) => usd(v)} className={cn("mt-1 block text-3xl font-semibold tracking-tight", s.accent && "text-gradient")} />
+              <Figure value={s.value} format={(v) => usd(v)} className="mt-1 block text-2xl font-semibold tracking-tight" />
             )}
           </Card>
         ))}
@@ -70,8 +69,8 @@ export function Opportunities() {
           <p className="py-10 text-center text-sm text-muted">At or better than target on every sized KPI.</p>
         ) : (
           <ul className="space-y-2">
-            {d.opportunities.map((o, i) => (
-              <OpportunityRow key={o.area} o={o} max={max} index={i} onAsk={() => askCopilot(`Explain the ${o.area.toLowerCase()} opportunity and what would close it.`)} />
+            {d.opportunities.map((o) => (
+              <OpportunityRow key={o.area} o={o} max={max} onAsk={() => askCopilot(`Explain the ${o.area.toLowerCase()} opportunity and what would close it.`)} />
             ))}
           </ul>
         )}
@@ -81,7 +80,7 @@ export function Opportunities() {
   );
 }
 
-function OpportunityRow({ o, max, index, onAsk }: { o: Opportunity; max: number; index: number; onAsk: () => void }) {
+function OpportunityRow({ o, max, onAsk }: { o: Opportunity; max: number; onAsk: () => void }) {
   const [open, setOpen] = useState(false);
   const style = TYPE_STYLE[o.impact_type];
   const width = o.annual_impact_usd ? Math.max(4, (o.annual_impact_usd / max) * 100) : 0;
@@ -95,13 +94,13 @@ function OpportunityRow({ o, max, index, onAsk }: { o: Opportunity; max: number;
           </div>
           <div className="order-3 col-span-2 h-2.5 overflow-hidden rounded-full bg-foreground/[0.06] md:order-none md:col-span-1">
             {o.annual_impact_usd ? (
-              <m.div className={cn("h-full rounded-full bg-gradient-to-r", style.bar)} initial={{ width: 0 }} animate={{ width: `${width}%` }} transition={{ delay: 0.05 * index, duration: 0.6, ease: "easeOut" }} />
+              <div className={cn("h-full rounded-full", style.bar)} style={{ width: `${width}%` }} />
             ) : (
               <div className="h-full w-full bg-[repeating-linear-gradient(45deg,transparent,transparent_4px,var(--border)_4px,var(--border)_8px)]" />
             )}
           </div>
           <div className="text-right">
-            <p className="tabular text-sm font-semibold">{o.annual_impact_usd ? o.annual_impact_fmt : o.period_excluded ? "Not annualized" : "Capacity"}</p>
+            <p className="tabular text-sm font-semibold">{o.annual_impact_usd ? o.annual_impact_fmt : o.period_excluded ? "Not annualized" : "Bed days"}</p>
             <p className="text-[11px] text-muted">{style.label}</p>
           </div>
           <ChevronDown className={cn("hidden size-4 text-muted transition md:block", open && "rotate-180")} />
@@ -111,7 +110,7 @@ function OpportunityRow({ o, max, index, onAsk }: { o: Opportunity; max: number;
             <div><p className="font-medium">Formula</p><p className="mt-0.5 font-mono text-[11px] text-muted">{o.formula}</p></div>
             <div><p className="font-medium">Assumptions</p><p className="mt-0.5 text-muted">{o.assumptions}</p></div>
             <div className="md:col-span-2">
-              <Button size="sm" variant="outline" onClick={onAsk}><Sparkles className="text-[var(--accent)]" />Ask copilot about this</Button>
+              <Button size="sm" variant="outline" onClick={onAsk}>Ask the copilot about this</Button>
             </div>
           </div>
         </Collapsible.Content>

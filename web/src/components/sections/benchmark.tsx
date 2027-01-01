@@ -1,7 +1,6 @@
 "use client";
 
-import { GitCompareArrows, Sparkles } from "lucide-react";
-import { m } from "motion/react";
+import { GitCompareArrows, MessageSquare } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 
 import { PercentileStrip } from "@/components/charts/percentile-strip";
@@ -84,14 +83,11 @@ export function Benchmark() {
       ) : (
         groups.map(([category, rows]) => (
           <Card key={category} className="overflow-hidden">
-            <div className="border-b border-border px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-muted">{category}</div>
+            <div className="border-b border-border px-5 py-2.5 text-xs font-semibold text-muted">{category}</div>
             <ul className="divide-y divide-border">
-              {rows.map((r, i) => (
-                <m.li
+              {rows.map((r) => (
+                <li
                   key={r.kpi}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: i * 0.03 }}
                   className="group grid grid-cols-1 items-center gap-x-6 gap-y-2 px-5 py-3 md:grid-cols-[minmax(240px,1.3fr)_minmax(180px,2fr)_auto]"
                 >
                   <div className="min-w-0">
@@ -133,10 +129,10 @@ export function Benchmark() {
                       className="size-7 opacity-0 transition group-hover:opacity-100 focus-visible:opacity-100"
                       onClick={() => askCopilot(`Explain our ${r.label.toLowerCase()} versus peers and what drives it.`)}
                     >
-                      <Sparkles className="text-[var(--accent)]" />
+                      <MessageSquare />
                     </Button>
                   </div>
-                </m.li>
+                </li>
               ))}
             </ul>
           </Card>

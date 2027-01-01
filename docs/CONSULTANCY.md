@@ -1,10 +1,7 @@
-Advisory only. Nothing in this file is implemented.
+# Paid data options
 
-# Paid data and service consultancy log
-
-Each entry records a question about whether a paid product could do something the free build does
-not. Procurement is outside the build. An entry is a recommendation for a finance reviewer, not a
-commitment.
+Notes on where a paid data product would add what the public cost reports cannot. Nothing here is
+implemented or purchased; each entry is a recommendation for a finance reviewer.
 
 ## 2026-11-30: Peer sensitivity check (Benchmark)
 

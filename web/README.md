@@ -1,63 +1,36 @@
 # Hospital Ops Copilot: web app
 
-The primary interface for Hospital Ops Copilot: a Next.js 16 dashboard with a streaming, evidence-grounded AI
-copilot. It talks to the FastAPI service in the repository root; every figure on screen comes from that API.
+The main interface: a Next.js dashboard with the copilot docked beside it. It runs in one of two modes,
+selected at build time with `NEXT_PUBLIC_ENGINE`:
+
+- `server` (default): data comes from the FastAPI service in the repository root.
+- `browser`: data and the offline analyst run in the page from `src/engine`, a TypeScript port of the
+  Python analytics. This is how the GitHub Pages demo is built. Parity tests (`src/engine/parity.test.ts`)
+  compare it with fixtures exported from Python.
 
 ## Stack
 
 | Concern | Choice |
 |---|---|
-| Framework | Next.js 16 (App Router, Turbopack, React Compiler, Cache Components) with React 19 |
+| Framework | Next.js 16 (App Router) with React 19 |
 | Language | TypeScript (strict) |
-| Styling | Tailwind CSS v4 with design tokens (OKLCH), dark-mode-first with a full light theme |
-| Components | Radix UI primitives (accessible dialogs, popovers, sliders, tooltips), lucide icons |
-| Motion | Motion (`LazyMotion`, async features): spring counters, shared-layout transitions, staggered reveals |
-| Data | TanStack Query with previous-data placeholders; typed API client |
-| Charts | Hand-written SVG for small multiples (percentile strips, sparklines); Recharts (lazy) for trends |
-| Command palette | cmdk (`⌘K`): search 6,000+ hospitals, jump to views, ask the copilot |
-| Component workshop | Storybook 10 (`npm run storybook`) |
+| Styling | Tailwind CSS v4, light and dark themes |
+| Components | Radix UI (dialogs, popovers, sliders, tooltips), lucide icons, cmdk command palette |
+| Data | TanStack Query; typed API client in `src/lib/api.ts` |
+| Charts | Small SVG components (percentile strips, sparklines); Recharts for the Trends view, loaded on demand |
+| Tests | Vitest (engine and parity); Storybook for components |
 
-## UX
+## Notes
 
-- **AI-native, not bolted on.** The copilot docks beside every view (`⌘J`). Insight cards, KPI rows, opportunity
-  rows, the what-if model, and the command palette all hand questions to it with one click.
-- **Transparent agent.** Answers stream token by token, with a live timeline of the tools the agent calls, a
-  "figures verified" badge from the server-side grounding check, sources (CMS report ID, fiscal period, fields),
-  and suggested follow-ups. Voice dictation uses the Web Speech API where the browser supports it.
-- **Proactive insights.** The overview leads with the biggest sized opportunity, risks, and strengths computed from
-  the benchmark, before the user asks anything.
-- **Shareable state.** Hospital, year, peer group, and view sync to the URL.
-- **Accessible.** Keyboard reachable throughout, labeled controls, visible focus rings, `prefers-reduced-motion`
-  respected, skip link. Lighthouse accessibility 100.
-
-## Performance
-
-Lighthouse 12 on the production build (`next build && next start`), dashboard for Tampa General Hospital:
-
-| Preset | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
-|---|---|---|---|---|---|---|---|
-| Desktop | 100 | 100 | 100 | 100 | 0.8 s | 50 ms | 0.004 |
-| Mobile (simulated slow 4G, 4x CPU throttle) | 75 | 100 | 100 | 100 | 3.8 s | 550 ms | 0 |
-
-How:
-
-- The page is a static, prerendered shell (27 KB of HTML).
-- A small inline script starts the first view's API requests before the JavaScript bundle loads, so the hospital name
-  and KPIs paint as soon as React hydrates.
-- Every view is its own chunk; Recharts loads only with the Trends view; the copilot and command palette load when
-  first needed (or when the browser is idle).
-- The animation engine loads asynchronously (`LazyMotion`).
-- The API gzips responses and caches computed benchmarks in memory (a cache hit is about 2 ms).
-- Fonts are self-hosted (Geist), with no layout shift from late-loading fonts.
-- No layout shift: the first view swaps from one skeleton to the full page in a single step, and the docked copilot's
-  width is reserved before its code arrives.
-
-Next step for mobile: server-render the first view's data so the largest element paints without waiting for
-hydration.
+- The copilot panel (`⌘J`) streams answers, shows which tools ran, lists sources (CMS report ID, fiscal
+  period, fields) and marks whether every figure in the answer was found in the tool output.
+- Hospital, year, peer group and view are kept in the URL, so a view can be shared.
+- Each view is its own chunk; the copilot and command palette load on first use.
+- In server mode, a small inline script starts the first view's requests before the bundle loads.
 
 ## Run
 
-The API must be running (`hoc api` from the repository root, port 8000).
+With the API running (`hoc api` from the repository root, port 8000):
 
 ```bash
 npm install
@@ -67,13 +40,14 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. For a production build:
+Open http://localhost:3000. Set `NEXT_PUBLIC_API_URL` if the API is not at `http://localhost:8000`.
+
+To run without the API, in browser mode, first export the data from the repository root with
+`hoc export-web`, then:
 
 ```bash
-npm run build && npm start
+NEXT_PUBLIC_ENGINE=browser npm run dev
 ```
-
-Set `NEXT_PUBLIC_API_URL` if the API is not at `http://localhost:8000`.
 
 ## Scripts
 
@@ -82,4 +56,6 @@ Set `NEXT_PUBLIC_API_URL` if the API is not at `http://localhost:8000`.
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` / `npm run typecheck` | ESLint and TypeScript |
+| `npm run data` | Export the browser dataset and parity fixtures (runs `hoc export-web`) |
+| `npm test` | Vitest, including the parity suite |
 | `npm run storybook` | Component workshop on port 6006 |

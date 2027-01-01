@@ -11,6 +11,7 @@ import streamlit as st
 
 from hospital_ops_copilot.analytics import benchmark as bm
 from hospital_ops_copilot.analytics.kpis import KPI_BY_KEY, KPIS, format_usd, format_value
+from hospital_ops_copilot.analytics.names import display_name
 from hospital_ops_copilot.analytics.store import SOURCE_URL, get_store
 from hospital_ops_copilot.config import get_settings
 from hospital_ops_copilot.llm.agent import Copilot
@@ -87,7 +88,7 @@ def sidebar() -> tuple[str, int, list[str], str | None]:
 
 def header(p: dict) -> None:
     beds = "?" if p["beds"] is None else f"{p['beds']:.0f}"
-    st.title(p["name"].title())
+    st.title(display_name(p["name"]))
     st.caption(f"CCN {p['ccn']} · {p['city']}, {p['state']} · {p['facility_type']} · {p['ownership']} · "
                f"{beds} beds · {p['urban_rural']} (Medicare indicator)")
     per = p["period"]
@@ -233,7 +234,7 @@ def market_tab(year: int) -> None:
 
 
 def copilot_tab(ccn: str, year: int, name: str, model: str | None) -> None:
-    st.caption(f"Ask about **{name.title()}** or any hospital. Every figure comes from a tool call over CMS data; "
+    st.caption(f"Ask about **{display_name(name)}** or any hospital. Every figure comes from a tool call over CMS data; "
                "numbers the model states are checked against tool outputs.")
     hist_key = f"chat_{ccn}"
     history = st.session_state.setdefault(hist_key, [])

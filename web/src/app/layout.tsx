@@ -10,8 +10,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Hospital Ops Copilot",
-  description:
-    "Hospital financial benchmarking on public CMS cost reports, with an evidence-grounded local AI copilot.",
+  description: "Benchmark US hospital finances against peer groups using public CMS cost reports.",
 };
 
 export const viewport: Viewport = {

@@ -25,6 +25,7 @@ import pandas as pd
 from . import __version__
 from .analytics import benchmark as bm
 from .analytics.kpis import KPIS
+from .analytics.names import display_name
 from .analytics.store import DataStore
 from .rag.corpus import build_corpus
 from .rag.index import Retriever
@@ -244,6 +245,9 @@ def build_fixtures(store: DataStore, seed: int = 7, n_random: int = 30) -> dict:
     for q, st in [("tampa general", None), ("mayo rochester", None), ("100128", None), ("general", "FL"),
                   ("tampa genral hosptal", None), ("st lucie", None), ("children", "TX"), ("zzqx", None)]:
         add("search", {"q": q, "state": st}, lambda q=q, st=st: store.search(q, state=st, limit=12))
+
+    # Display names: every distinct name in the dataset, so both engines format them identically.
+    add("display_names", {}, lambda: [display_name(n) for n in sorted(set(store.df["name"].dropna()))])
 
     retriever = Retriever(chunks=build_corpus(), mode="bm25")
     for q in ["how is days cash on hand calculated", "peer groups", "net patient revenue worksheet line", "how full are our beds"]:

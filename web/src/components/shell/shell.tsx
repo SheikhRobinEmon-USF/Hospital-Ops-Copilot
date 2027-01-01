@@ -12,8 +12,8 @@ import {
   Moon,
   PanelRightOpen,
   Search,
+  MessageSquare,
   SlidersHorizontal,
-  Sparkles,
   Sun,
   Trophy,
   Users,
@@ -27,11 +27,12 @@ import { Tooltip } from "@/components/ui/tooltip";
 import type { PeerDim } from "@/lib/api";
 import { MODE_COPY, useCopilotMode } from "@/lib/mode";
 import { useHealth, useProfile } from "@/lib/queries";
-import { cn, PEER_DIM_LABEL, titleCase } from "@/lib/utils";
+import { cn, PEER_DIM_LABEL } from "@/lib/utils";
 import { type Section, useWorkspace } from "@/lib/workspace";
+import { displayName } from "@/engine/names";
 
 export const NAV: { id: Section; label: string; icon: ReactNode; hint: string }[] = [
-  { id: "overview", label: "Overview", icon: <Gauge />, hint: "Headline KPIs and AI insights" },
+  { id: "overview", label: "Overview", icon: <Gauge />, hint: "Headline KPIs and highlights" },
   { id: "benchmark", label: "Benchmark", icon: <Users />, hint: "Every KPI against your peer group" },
   { id: "opportunities", label: "Opportunities", icon: <CircleDollarSign />, hint: "Dollar value of closing gaps" },
   { id: "trends", label: "Trends", icon: <LineChart />, hint: "Multi-year trajectory vs peers" },
@@ -39,24 +40,14 @@ export const NAV: { id: Section; label: string; icon: ReactNode; hint: string }[
   { id: "market", label: "Market", icon: <Trophy />, hint: "Rank hospitals on any KPI" },
 ];
 
-export function AuroraBackground() {
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute -left-1/4 -top-1/3 h-[70vh] w-[70vw] animate-aurora rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--accent)_28%,transparent),transparent)] blur-3xl dark:opacity-70" />
-      <div className="absolute -bottom-1/3 -right-1/4 h-[70vh] w-[60vw] animate-aurora rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--accent-2)_22%,transparent),transparent)] blur-3xl [animation-delay:-6s] dark:opacity-60" />
-      <div className="absolute inset-0 bg-[linear-gradient(var(--grid)_1px,transparent_1px),linear-gradient(90deg,var(--grid)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-    </div>
-  );
-}
-
 export function Sidebar() {
   const { section, set } = useWorkspace();
   const health = useHealth();
   const { mode, model } = useCopilotMode();
   return (
-    <aside className="glass sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-y-0 border-l-0 px-3 py-5 lg:flex">
+    <aside className="surface sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-y-0 border-l-0 px-3 py-5 lg:flex">
       <div className="flex items-center gap-2.5 px-2">
-        <div className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] text-white shadow-lg shadow-[var(--accent)]/30">
+        <div className="grid size-8 place-items-center rounded-lg bg-[var(--accent)] text-white">
           <Activity className="size-5" />
         </div>
         <div className="leading-tight">
@@ -91,10 +82,10 @@ export function Sidebar() {
         })}
       </nav>
       <div className="mt-auto space-y-3 px-2 text-xs text-muted">
-        <Tooltip content={MODE_COPY[mode].long} side="right" className="max-w-sm">
+        <Tooltip content={MODE_COPY[mode]} side="right" className="max-w-sm">
           <div tabIndex={0} className="flex cursor-help items-center gap-2">
-            <span className={cn("size-2 shrink-0 rounded-full", mode === "ai" ? "bg-emerald-500 shadow-[0_0_8px] shadow-emerald-500/60" : health.isError ? "bg-rose-500" : "bg-amber-500")} />
-            {health.isError ? "API offline" : mode === "ai" ? `AI model: ${model}` : mode === "demo" ? "Public demo · offline analyst (no AI)" : mode === "offline" ? "Offline analyst (no AI)" : "Connecting..."}
+            <span className={cn("size-2 shrink-0 rounded-full", mode === "ai" ? "bg-emerald-500" : health.isError ? "bg-rose-500" : "bg-amber-500")} />
+            {health.isError ? "API offline" : mode === "ai" ? `Model: ${model}` : mode === "demo" || mode === "offline" ? "Offline analyst" : "Connecting..."}
           </div>
         </Tooltip>
         <p className="leading-relaxed">
@@ -190,10 +181,10 @@ export function Topbar() {
       <div className="flex h-14 min-w-0 items-center gap-2 px-4 lg:px-6">
         <button
           onClick={() => setPaletteOpen(true)}
-          className="glass group flex h-9 min-w-0 flex-1 items-center sm:min-w-[200px] gap-2.5 rounded-lg px-3 text-left text-sm transition hover:bg-[var(--surface-strong)] md:max-w-md"
+          className="surface group flex h-9 min-w-0 flex-1 items-center sm:min-w-[200px] gap-2.5 rounded-lg px-3 text-left text-sm transition hover:bg-[var(--surface-strong)] md:max-w-md"
         >
           <Building2 className="size-4 shrink-0 text-[var(--accent)]" />
-          <span className="min-w-0 truncate font-medium">{profile.data ? titleCase(profile.data.name) : "Loading..."}</span>
+          <span className="min-w-0 truncate font-medium">{profile.data ? displayName(profile.data.name) : "Loading..."}</span>
           <span className="ml-auto hidden shrink-0 items-center gap-1 text-muted 2xl:flex">
             <Search className="size-3.5" />
             <Kbd>⌘K</Kbd>
@@ -214,7 +205,7 @@ export function Topbar() {
           <PeerPicker />
           <ThemeToggle />
           <Button variant={copilotOpen ? "secondary" : "primary"} onClick={() => setCopilotOpen(!copilotOpen)} aria-pressed={copilotOpen}>
-            {copilotOpen ? <PanelRightOpen /> : <Sparkles />}
+            {copilotOpen ? <PanelRightOpen /> : <MessageSquare />}
             <span className={cn("sr-only", copilotOpen ? "2xl:not-sr-only" : "sm:not-sr-only")}>Copilot</span>
             <span className="hidden 2xl:inline"><Kbd>⌘J</Kbd></span>
           </Button>

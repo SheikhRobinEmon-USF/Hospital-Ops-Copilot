@@ -18,7 +18,7 @@ interface Workspace extends WorkspaceState {
   set: (patch: Partial<WorkspaceState>) => void;
   copilotOpen: boolean;
   setCopilotOpen: (open: boolean) => void;
-  /** Question queued from elsewhere in the UI (insight cards, KPI rows) for the copilot to ask. */
+  /** Question queued from elsewhere in the UI (highlights, KPI rows) for the copilot to ask. */
   pendingQuestion: string | null;
   askCopilot: (q: string) => void;
   consumeQuestion: () => string | null;

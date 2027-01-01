@@ -167,8 +167,7 @@ Only the feasible volume is priced. Net patient revenue changes by the feasible 
 times the inpatient share of charges (inpatient charges / total charges), and operating expense moves
 with volume at the What-if variable cost share. Payment rates, labor and other levers stay at zero.
 
-Guarantees, checked by 25 hand-checked fixtures that both the Python and browser engines must
-reproduce (`tests/fixtures/capacity_cases.json`):
+Properties (test cases in `tests/fixtures/capacity_cases.json`, run against both engines):
 
 - No change in demand at the reported stay, with capacity that covers it, reproduces the baseline
   exactly (no unserved days, no change in income).
@@ -244,12 +243,10 @@ Most comparisons that fail do so because the windows are not aligned (different 
 not because a report is short. That is expected for ratio KPIs, which is why the check is reported
 rather than enforced on peer groups.
 
-Tests: 21 deliberately incompatible periods (`tests/fixtures/period_cases.json`) are all flagged by
-both engines, along with standard, adjusted and pairwise boundary cases. Reports that cover exactly
-12 calendar months reproduce the earlier results exactly: opportunity dollars, benchmark values,
-peer medians, percentiles and trend changes (`tests/fixtures/period_standard_golden.json`). Across
-the 691 browser parity cases recorded before the change, the only outputs that changed are those of
-the two hospitals whose latest report is not comparable.
+Test cases: `tests/fixtures/period_cases.json` covers incompatible, standard, adjusted and boundary
+periods. Reports that cover exactly 12 calendar months give the same opportunity dollars, benchmark
+values, peer medians, percentiles and trend changes as before the check was added
+(`tests/fixtures/period_standard_golden.json`).
 
 ## Limitations
 
